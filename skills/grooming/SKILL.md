@@ -1,13 +1,18 @@
 ---
-name: grooming-engine
-description: The shared core for grooming any body of content - a wiki, a prompt library, a backlog, a drive, a set of repos. Judges every item on three separate axes (semantic, temporal, importance), moves durable knowledge to one home, then retires the rest reversibly with a ledger. Use whenever the user asks to groom, clean up, distill, consolidate, dedupe, prune or archive a collection, and whenever an adapter skill such as confluence-distill-archive or prompt-library-grooming says to load the engine first.
+name: grooming
+description: Grooms any body of content, such as a wiki or Confluence space, a prompt library in git, a backlog, a drive or a set of repos. Judges every item on three separate axes (semantic, temporal, importance), moves durable knowledge to one home, then retires the rest reversibly with a ledger. Ships with guides for Confluence through the Atlassian Rovo MCP and for a prompt library kept in git. Use whenever the user asks to groom, clean up, tidy, declutter, distill, consolidate, dedupe, prune, audit, rebuild, retire or archive a collection, a Confluence space, a prompts repo or a set of system prompts, asks what is stale, duplicated or dead in one, or wants cleaner knowledge for Rovo or other AI assistants, even if they never say the word archive.
 ---
 
-# Grooming engine
+# Grooming
 
 Grooming is three questions asked of every item in a collection, then one decision. Most cleanups fail because they ask one question - usually "how old is it?" - and treat the answer as the decision.
 
-This is the core. It knows nothing about any particular system. An **adapter** supplies the system: how to list items, what evidence exists, how to retire something reversibly. Read the adapter for the system in front of you, then run this workflow. If no adapter exists, fill in the adapter contract at the end yourself before starting.
+The method knows nothing about any particular system. A **system guide** supplies that: how to list items, what evidence exists, how to retire something reversibly. Two guides ship with this skill:
+
+- [Confluence](references/confluence.md), through the Atlassian Rovo v2 MCP
+- [A prompt library in git](references/prompt-library.md)
+
+Read the guide for the system in front of you, then run this workflow. If none fits, fill in the system contract at the end yourself, show it to the owner, and save it beside the others before starting.
 
 ## The three axes
 
@@ -76,7 +81,7 @@ One unit per pass - one space, one folder, one project. A small finished pass be
 List every item with its signals for all three axes. Include history where the system keeps it. No verdict from a title. Record a **scorecard** of counts now, so the same counts after the pass show the result.
 
 ### 3. Judge
-For each item: its type (the adapter defines types), then the three axis results with evidence, then the verdict and reason code.
+For each item: its type (the system guide defines types), then the three axis results with evidence, then the verdict and reason code.
 
 ### 4. Distill
 Durable content is what will still matter in six months: decisions and their reasons, definitions and numbers that are still true with their sources, signature methods, open questions, and credits. It goes to one of two homes:
@@ -121,7 +126,7 @@ Offer, do not impose: an owner and a review date on what was kept, and a schedul
 
 Do not recap the steps.
 
-## What this engine cannot do
+## What this method cannot do
 
 Say these plainly when they apply. They are limits of the method, not of effort.
 
@@ -130,9 +135,9 @@ Say these plainly when they apply. They are limits of the method, not of effort.
 - **Importance.** It never sees importance directly, only proxies. With no usage data and no owner to ask, it cannot rank.
 - **Distilling.** Claim coverage is a careful second read, not a proof. On anything high-stakes, have someone who did not write the distilled version check it against the sources.
 
-## Adapter contract
+## System contract
 
-An adapter is a short document that answers these for one system:
+A system guide is a short document that answers these for one system. Save a new one as `references/<system>.md`, beside the others.
 
 1. **Scope unit** - what one pass covers
 2. **Inventory** - how to list every item and its place in the structure

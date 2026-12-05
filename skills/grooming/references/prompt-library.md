@@ -1,13 +1,6 @@
----
-name: prompt-library-grooming
-description: Groom a library of prompts kept as files in a git repository - the prompt-library adapter for the grooming-engine skill. Finds prompts that drifted from their name or credit, content that past rewrites dropped, real duplicates and shared boilerplate, then refreshes, merges or retires them through a pull request. Use whenever the user asks to groom, clean up, dedupe, consolidate, audit or rebuild a prompt library, a prompts repo or a collection of system prompts.
----
+# Prompt library in git
 
-# Prompt library grooming
-
-This is an adapter. The method lives in the **grooming-engine** skill. Load that skill first and follow its workflow. This file supplies only what is specific to a prompt library in git.
-
-If the engine is not available, tell the user it is needed. The short version meanwhile: judge every prompt separately on what it does (semantic), whether it is still true and what past edits dropped (temporal), and what is lost if it goes (importance). Move durable content first. Retire by moving, never by deleting. Put the whole plan in a pull request.
+The guide for a library of prompts kept as files in a git repository. Follow the workflow in this skill's `SKILL.md`. This file supplies only what is specific to a prompt library in git: finding prompts that drifted from their name or credit, content that past rewrites dropped, real duplicates and shared boilerplate, then refreshing, merging or retiring them through a pull request.
 
 ## Scope unit
 

@@ -1,13 +1,6 @@
----
-name: confluence-distill-archive
-description: Groom a Confluence space through the Atlassian Rovo v2 MCP - the Confluence adapter for the grooming-engine skill. Use whenever the user says clean up, tidy, declutter, prune, distill, consolidate, retire or archive Confluence, a space or a wiki, asks what is stale, duplicated or dead in Confluence, or wants cleaner knowledge for Rovo or other AI assistants - even if they never say the word archive.
----
+# Confluence
 
-# Confluence distill and archive
-
-This is an adapter. The method lives in the **grooming-engine** skill. Load that skill first and follow its workflow. This file supplies only what is specific to Confluence.
-
-If the engine is not available, tell the user it is needed. The short version, so nothing unsafe happens meanwhile: judge every page separately on what it says (semantic), whether it is still true and what past edits dropped (temporal), and what is lost if it goes (importance). Move durable knowledge first. Archive, never delete. Show one plan and wait for a yes before the first write.
+The Confluence guide for the grooming skill. Follow the workflow in this skill's `SKILL.md` and judge every page on its three axes. This file supplies only what is specific to Confluence, reached through the Atlassian Rovo v2 MCP.
 
 ## Scope unit
 

@@ -1,6 +1,6 @@
 # Grooming ledger
 
-A record of every grooming pass on this library: what was judged, on what evidence, and what changed. Run with the [grooming-engine](../skills/grooming-engine/SKILL.md) and its [prompt-library adapter](../skills/prompt-library-grooming/SKILL.md).
+A record of every grooming pass on this library: what was judged, on what evidence, and what changed. Run with the [grooming](../skills/grooming/SKILL.md) skill and its [prompt-library guide](../skills/grooming/references/prompt-library.md). Passes 1 to 3 ran when these were two skills, `grooming-engine` and `prompt-library-grooming`.
 
 **To undo a pass:** revert its commit. Nothing is ever deleted outside git.
 

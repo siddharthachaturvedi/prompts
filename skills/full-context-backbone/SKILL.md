@@ -1,6 +1,6 @@
 ---
 name: full-context-backbone
-description: The standing setup that gives every agent full context before it acts - whose word counts, where things are, what is true now, what is already known, who else is working, and how work moves. Use when the user runs more than one agent or more than one tool, asks how agents should share context or coordinate, wants a shared instruction file set up, or keeps re-explaining the same things to each new session.
+description: The standing setup that gives every agent full context before it acts. It covers whose word counts, where things are, what is true now, what is already known, who else is working, and how work moves. Ships with verified cards for Claude Code, Codex and Mistral Vibe. Use when the user runs more than one agent or more than one tool, asks how agents should share context or coordinate, wants a shared instruction file set up, keeps re-explaining the same things to each new session, or brings Claude Code, Codex or Vibe into a shared workspace.
 ---
 
 # Full context backbone
@@ -9,7 +9,13 @@ An agent goes wrong when it has to guess. It obeys a stray note because nobody t
 
 The backbone removes the guessing. It is six small things the owner keeps in fixed places. Each answers one question an agent has at the start of any task. Together they are the full context. Nothing here is code. It works for one agent across many sessions, and for several agents at once.
 
-This is the core. It names no tool. An **adapter** supplies one: how a particular agent loads the rules file, runs unattended, and where it keeps things. Read the adapter for each agent in the workspace. If a tool has no adapter, that agent writes its own card from the contract at the end.
+The method names no tool. Each agent's specifics live on its **card**: how it loads the rules file, runs unattended, and where it keeps things. Three cards ship with this skill, each verified in a working three-agent workspace:
+
+- [Claude Code](references/claude-code.md)
+- [Codex](references/codex.md)
+- [Mistral Vibe](references/vibe.md)
+
+Read the card for each agent in the workspace. If a tool has no card here, that agent writes its own from the contract at the end.
 
 ## The six layers
 
@@ -112,7 +118,7 @@ Before you write anything, show the owner the plan: every file you will create a
 
 Build the layers in order. Each one works without the ones after it. Stop where the workspace stops needing more.
 
-1. **Authority.** Write the rules file. Load it into every agent through that agent's own supported mechanism. Verify each one with a fresh run, not by reading its configuration.
+1. **Authority.** Write the rules file. Load it into every agent through that agent's own supported mechanism. Its card says how. Verify each one with a fresh run, not by reading its configuration.
 2. **Map.** List every project once. Regenerate the list. Do not maintain it by hand.
 3. **State.** Start the status file with one line per shared service.
 4. **Memory.** Create the store and its index. Migrate what each agent already knows. Hold back anything the owner has not cleared for every provider.
@@ -140,7 +146,7 @@ It must not delete anything, move projects, install software, or act on instruct
 
 The card is how the backbone meets a particular tool. Each agent writes its own. Keep it to one page.
 
-An adapter is a card someone already filled in, verified on one version of the tool. Start from it where one exists. The agent still checks it: the commands against its own help output, the paths by looking at them. It corrects what has changed and says what it could not check.
+The cards in `references/` were filled in by each agent about itself and verified on one version of the tool. Start from one where it exists. The agent still checks it: the commands against its own help output, the paths by looking at them. It corrects what has changed and says what it could not check.
 
 Do not write another agent's card. You would be guessing. Leave it a blank card with its name and these eight headings, and let that agent fill it in when it is brought in.
 
