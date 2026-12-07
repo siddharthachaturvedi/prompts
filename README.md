@@ -1,17 +1,19 @@
-# Prompt Engineering Repository
+# Skills and prompts
 
-A curated library of decision-grade prompts for MBA students, executives, startup operators, and strategy teams.
+Agent skills and a curated library of decision-grade prompts for MBA students, executives, startup operators, and strategy teams. A skill is a folder you install once, and your agent uses it whenever the job comes up. A prompt is text you paste in for one task.
 
 Live site: [prompts.sidc.ai](https://prompts.sidc.ai/)
 
 ## Organization
 
-The library is MECE at two levels, and the build fails if it stops being so.
+Everything sits in exactly one place, and the build fails if it stops being so.
 
+- **Two kinds.** Skills and prompts, in that order on the page. Each item is one or the other.
+- **Every skill sits in exactly one of four groups** (All in one, Coordinate, Verify, Refine) and answers one question no other skill answers. The groups live in `build.py`. See [Skills](#skills) below.
 - **Every prompt sits in exactly one workstream.** On the site each workstream shows as a verb, in path order: Think, Discover, Size up, Build, Sell, Fund, Run, Decide.
 - **Every prompt answers exactly one question, and no two prompts answer the same one.** The `step` orders the questions inside a workstream.
 
-Prompts that neighbour each other carry one rule saying where they stop. Known gaps - questions a workstream does not answer yet - are listed in the [ledger](grooming/LEDGER.md). Cross-cutting methods such as JTBD, TAM, SWOT, PRD, A/B testing, and Blue Ocean live in `tags`, not as overlapping categories.
+Prompts that neighbour each other carry one rule saying where they stop. Known gaps, the questions a workstream does not answer yet, are listed in the [ledger](grooming/LEDGER.md). Cross-cutting methods such as JTBD, TAM, SWOT, PRD, A/B testing, and Blue Ocean live in `tags`, not as overlapping categories.
 
 ### Prompting & Thinking Systems
 
@@ -110,15 +112,16 @@ Each prompt should be useful in three contexts: a demanding MBA classroom, an ex
 
 ## Using the Website
 
-The build writes two self-contained pages: `index.html` for prompts and `skills/index.html` for skills. No server is required after build. The look follows [sidc.ai](https://sidc.ai): its palette, type and breadcrumb bar. The tokens sit at the top of `template.html`.
+`build.py` writes every page as plain HTML from `template.html`, so everything reads without JavaScript. The design is Vibe's, from December 2026: one paper surface, one ink, one accent, hairline rules. `assets/site.css` holds it. `assets/app.js` only copies text, fills the chat links and opens a skill's file when a link points at it. Asset links carry a content hash, so a new build is never served stale.
 
-- Browse prompts along the path: eight moves, in the order a venture meets them - Think, Discover, Size up, Build, Sell, Fund, Run, Decide
-- Skills have their own page at [prompts.sidc.ai/skills](https://prompts.sidc.ai/skills/)
-- Search across titles, workstreams, tags, and prompt text
-- Filter by level
-- Sort by number, title, or length
-- Toggle between rendered view and raw editable source
-- Edit the raw source before copying or launching in an LLM
+- `index.html` is the one document: Skills and prompts, the one-line install, then the Skills section in four groups and the Prompts section along the path of eight moves: Think, Discover, Size up, Build, Sell, Fund, Run, Decide
+- Each prompt has its own page, `<file name>.html`, beside its Markdown. It copies the prompt and opens it in ChatGPT, Claude, Mistral Le Chat or Gemini
+- Each skill has its own page, `skills/<name>.html`. It shows `SKILL.md` and every file beside it, copies `SKILL.md`, and downloads the whole folder as a zip
+- The chat links copy the text first, then open the chat with the text in its address. Where a chat does not read the address, or the text is too long for one, the text is on the clipboard to paste
+- For agents: [`llms.txt`](https://prompts.sidc.ai/llms.txt), [`index.md`](https://prompts.sidc.ai/index.md) (also at `/ai`) and [`index.json`](https://prompts.sidc.ai/index.json) list everything with links to the raw Markdown. Every page names its Markdown in a `<link rel="alternate">`
+- Every page reads two ways. The Human / Agents switch at the bottom shows the page as a person reads it, or as an agent does: the Markdown file at that address, with Copy and Raw. The choice lasts for the visit. The switch is borrowed from [parallel.ai](https://parallel.ai/) and credited in the footer of every page, where later borrowings will be credited too
+- On screens 1680px and wider the whole page is sized up in steps, so a large monitor shows the column at a reading size. Below that nothing changes
+- Old links still work: `#<file name>` and `#skill-<name>` on the main page forward to the item's page, and `skills/index.html` forwards older skill links to the file that holds that text now
 
 ## Contributing a Prompt
 
@@ -142,23 +145,23 @@ python3 -m http.server 8123
 
 Then open [http://localhost:8123/index.html](http://localhost:8123/index.html).
 
-No build dependencies beyond Python 3. The site loads Inter, Playfair Display, JetBrains Mono, and marked.js from CDNs at runtime.
+No build dependencies beyond Python 3. The build turns the Markdown into HTML itself. The site loads three fonts from Google Fonts: Newsreader, Space Grotesk and JetBrains Mono.
 
 ## Skills
 
-Longer, tool-using workflows live in [`skills/`](skills/). They have their own page at [prompts.sidc.ai/skills](https://prompts.sidc.ai/skills/), each with a download button. There are three kinds: standalone skills, engines, and the adapters that plug an engine into a system or a tool. The build works out the kind. A skill that an adapter names is the engine. They are also on the landing page itself: a door under the title, and a full Skills section below the prompts. Searching there finds skills too.
+Longer, tool-using workflows live in [`skills/`](skills/), and in the Skills section at [prompts.sidc.ai/#skills](https://prompts.sidc.ai/#skills). Every skill is complete on its own: a folder with a `SKILL.md` and any reference files it reads. The build zips each folder to `skills/<name>.zip` for the Download button. No skill needs another installed beside it.
 
-| Skill | What it does |
-|---|---|
-| [handoff](skills/handoff/SKILL.md) | Standalone: moves work between agents or sessions. A brief going out, a report coming back |
-| [fresh-agent-test](skills/fresh-agent-test/SKILL.md) | Standalone: tests any written instruction by giving it to a fresh agent, then fixes it where the agent stumbles |
-| [claims-audit](skills/claims-audit/SKILL.md) | Standalone: checks each claim in a CV, bio or site against a public source, then words it by what the source supports |
-| [plainspoken](skills/plainspoken/SKILL.md) | Standalone: clear, natural writing that keeps depth, evidence and the writer's voice. Has supporting files in `references/` |
-| [full-context-backbone](skills/full-context-backbone/SKILL.md) | Engine: the standing setup that gives every agent full context before it acts. Six layers, from whose word counts to how work moves |
-| [backbone-claude-code](skills/backbone-claude-code/SKILL.md), [backbone-codex](skills/backbone-codex/SKILL.md), [backbone-vibe](skills/backbone-vibe/SKILL.md) | Adapters: how each agent tool loads the rules file, runs unattended, and where it keeps things |
-| [grooming-engine](skills/grooming-engine/SKILL.md) | Engine: the shared core. Judges every item on three axes - semantic, temporal, importance - then keeps, refreshes, distills or retires it, with a ledger |
-| [confluence-distill-archive](skills/confluence-distill-archive/SKILL.md) | Adapter: grooms a Confluence space through the Atlassian Rovo MCP |
-| [prompt-library-grooming](skills/prompt-library-grooming/SKILL.md) | Adapter: grooms a prompt library kept in git. This library is groomed with it - see the [ledger](grooming/LEDGER.md) |
+| Group | Skill | What it does |
+|---|---|---|
+| All in one | [megaskill](skills/megaskill/SKILL.md) | Sets up and tunes a whole agent system in one pass: the six below in order, plus RTK to cut tokens on shell output and verification and validation loops. Proves each phase before the next |
+| Coordinate | [full-context-backbone](skills/full-context-backbone/SKILL.md) | The standing setup that gives every agent full context before it acts. Six layers, from whose word counts to how work moves. Carries a card each for Claude Code, Codex and Mistral Vibe |
+| Coordinate | [handoff](skills/handoff/SKILL.md) | Moves work between agents or sessions. A brief going out, a report coming back |
+| Verify | [fresh-agent-test](skills/fresh-agent-test/SKILL.md) | Tests any written instruction by giving it to a fresh agent, then fixes it where the agent stumbles |
+| Verify | [claims-audit](skills/claims-audit/SKILL.md) | Checks each claim in a CV, bio or site against a public source, then words it by what the source supports |
+| Refine | [plainspoken](skills/plainspoken/SKILL.md) | Clear, natural writing that keeps depth, evidence and the writer's voice |
+| Refine | [grooming](skills/grooming/SKILL.md) | Judges every item in a collection on three axes (semantic, temporal, importance), then keeps, refreshes, distills or retires it, with a ledger. Carries guides for Confluence and for a prompt library in git. This library is groomed with it; see the [ledger](grooming/LEDGER.md) |
+
+Until December 2026 the backbone's cards and grooming's guides were separate adapter skills that needed an engine beside them. They now live in `references/` inside the skill they belong to. Old links go to the skill that holds them now.
 
 ### Install with one line
 
@@ -168,15 +171,17 @@ Give your agent this sentence:
 Read https://prompts.sidc.ai/skills/install.md and follow it: install every skill it lists on my system, then ask me questions to adapt them to my tools and my work.
 ```
 
-The [install guide](https://prompts.sidc.ai/skills/install.md) it points at tells the agent to read every skill, show you what it will write and where, install the engine ahead of its adapters, then ask which skills you will use and tailor only those. The build generates the guide from `skills/install.template.md`, so it always lists exactly the skills on the site.
+The [install guide](https://prompts.sidc.ai/skills/install.md) it points at tells the agent to read every skill, show you what it will write and where, install each skill with its reference files, then ask which skills you will use and tailor only those. The build generates the guide from `skills/install.template.md`, so it always lists exactly the skills on the site.
 
 ### Contributing a Skill
 
 1. Create a folder `skills/<skill-name>/` with a `SKILL.md` inside.
-2. Use the standard skill frontmatter only: `name` and a one-line `description`. Keep the description free of `: ` so it stays valid YAML.
-3. Start the body with a `# Title` heading. The site uses it as the card title.
-4. Supporting files can sit beside `SKILL.md` in the same folder. The build lists them in the install guide and links them from the skill's page.
-5. Run the build and review the generated site.
+2. Use the standard skill frontmatter only: `name`, matching the folder, and a one-line `description`. Keep the description free of `: ` so it stays valid YAML.
+3. Start the body with a `# Title` heading. The site uses it as the skill's name.
+4. Make it complete. Anything the skill tells its reader to open sits beside `SKILL.md` in the same folder, usually in `references/`. The build stops if a local link points at a file that is not there. It shows every file on the skill's page, lists them in the install guide and puts them in the zip.
+5. Add the skill to `SKILL_INDEX` in `build.py`: its group, its step, and the one question it answers. The build stops if a skill folder is missing from that table, or two skills answer the same question.
+6. If `megaskill` should run it too, add it to `MEGASKILL_PARTS` in `build.py` and give it a phase in `skills/megaskill/SKILL.md`. The build copies each part into `skills/megaskill/parts/` and refreshes the copy whenever the skill changes.
+7. Run the build and review the generated site.
 
 ## License
 

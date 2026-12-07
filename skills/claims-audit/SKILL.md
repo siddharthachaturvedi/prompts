@@ -1,6 +1,6 @@
 ---
 name: claims-audit
-description: Checks each claim in a CV, bio, website or pitch against a public source, then words it by what the source supports - employee, contributor, interviewee, team award. Use when the user asks to verify a bio, add credentials or logos, write an About page, reconcile several versions of a résumé, or decide what is safe to say publicly.
+description: Checks each claim in a CV, bio, website or pitch against a public source, then words it by what the source supports, such as employee, contributor, interviewee or team award. Use when the user asks to verify a bio, add credentials or logos, write an About page, reconcile several versions of a résumé, or decide what is safe to say publicly.
 ---
 
 # Claims audit

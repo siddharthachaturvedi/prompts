@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Grooming | Siddhartha Chaturvedi</title>
+  <meta name="description" content="Is what we keep still worth keeping? Grooms any body of content, such as a wiki or Confluence space, a prompt library in git, a backlog, a drive or a set of repos.">
+  <link rel="canonical" href="https://prompts.sidc.ai/skills/grooming.html">
+  <meta property="og:title" content="Grooming | Siddhartha Chaturvedi">
+  <meta property="og:description" content="Is what we keep still worth keeping? Grooms any body of content, such as a wiki or Confluence space, a prompt library in git, a backlog, a drive or a set of repos.">
+  <meta property="og:url" content="https://prompts.sidc.ai/skills/grooming.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="prompts.sidc.ai">
+  <meta name="twitter:card" content="summary">
+  <meta name="theme-color" content="#f4f1ea">
+  <link rel="alternate" type="text/markdown" href="grooming/SKILL.md" title="This skill as Markdown">
+  
+  <script>try{if(sessionStorage.getItem("prompts-view")==="agents")document.documentElement.dataset.view="agents"}catch(e){}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&amp;family=Space+Grotesk:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/site.css?v=c028c1d47f">
+  <script src="../assets/app.js?v=26292fcace" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="page">
+    <header class="site-header">
+      <div class="header-inner">
+        <span class="brand-wrap">
+          <a class="brand" href="https://sidc.ai/">sidc.ai</a><span class="brand-sep" aria-hidden="true">/</span><a class="brand-page" href="../">prompts</a>
+        </span>
+        <nav class="site-nav" aria-label="Primary">
+          <a href="../#skills">Skills</a>
+          <a href="../#prompts">Prompts</a>
+          <a href="https://github.com/siddharthachaturvedi/prompts" rel="noopener">GitHub</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <div class="human-view">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="../#skills">All skills</a></nav>
+
+      <header class="item-head">
+        <p class="kicker">Skill · Refine</p>
+        <h1>Grooming</h1>
+        <p class="item-question">Is what we keep still worth keeping?</p>
+        <p class="item-meta">SKILL.md + 2 files · 3,713 words</p>
+      </header>
+
+      <div class="actions">
+        <a class="btn btn-primary" href="grooming.zip" download>Download .zip</a>
+        <button class="btn" type="button" data-copy="source"><span class="btn-label">Copy SKILL.md</span></button>
+        <a class="btn" href="grooming/SKILL.md">Markdown</a>
+        <a class="btn" href="https://github.com/siddharthachaturvedi/prompts/tree/main/skills/grooming" rel="noopener">Source</a>
+      </div>
+      <p class="install-note">Unzip it into <code>~/.claude/skills/</code> for every project, or <code>.claude/skills/</code> for one. Any agent that reads SKILL.md can load the folder as is. To install every skill at once, give your agent the line on the <a href="../">main page</a>.</p>
+
+      <article class="article">
+<p>Grooming is three questions asked of every item in a collection, then one decision. Most cleanups fail because they ask one question - usually "how old is it?" - and treat the answer as the decision.</p>
+<p>The method knows nothing about any particular system. A <strong>system guide</strong> supplies that: how to list items, what evidence exists, how to retire something reversibly. Two guides ship with this skill:</p>
+<ul>
+<li><a href="#file-references-confluence-md">Confluence</a>, through the Atlassian Rovo v2 MCP</li>
+<li><a href="#file-references-prompt-library-md">A prompt library in git</a></li>
+</ul>
+<p>Read the guide for the system in front of you, then run this workflow. If none fits, fill in the system contract at the end yourself, show it to the owner, and save it beside the others before starting.</p>
+<h2 id="the-three-axes">The three axes</h2>
+<p>Judge each axis on its own evidence. Record all three before deciding anything. Each one can come back <code>unknown</code>, and that is a legitimate answer.</p>
+<h3 id="semantic-what-does-it-say-and-does-anything-else-say-it">Semantic - what does it say, and does anything else say it?</h3>
+<ul>
+<li><strong>Question.</strong> What job does this item do or what claims does it hold? Is that unique, overlapping, duplicated or contradicted elsewhere?</li>
+<li><strong>Evidence.</strong> Reading the item itself. Clustering by job, then comparing items inside a cluster side by side.</li>
+<li><strong>Result.</strong> <code>unique</code> / <code>overlaps &lt;item&gt;</code> / <code>duplicate of &lt;item&gt;</code> / <code>contradicts &lt;item&gt;</code> / <code>mislabeled</code> (the name or credit no longer matches the content).</li>
+<li><strong>Trap.</strong> Similar titles are a hint, not a verdict. Two items can share a framework and do different jobs. Two items can share a name and nothing else.</li>
+</ul>
+<h3 id="temporal-is-it-still-true-and-what-did-time-take-from-it">Temporal - is it still true, and what did time take from it?</h3>
+<p>Time runs in two directions here. Check both.</p>
+<ul>
+<li><strong>Forward: is it still true now?</strong> A page goes stale when the thing it describes changes, not when the calendar moves. Ask what would have to change in the world for this to be wrong, then check whether it has.</li>
+<li><strong>Backward: what did earlier versions hold that this one dropped?</strong> Past rewrites and past cleanups are where durable content most often gets lost. Where the system keeps history, compare the item against its own earlier versions.</li>
+<li><strong>Result.</strong> <code>valid</code> / <code>expired</code> / <code>eroded</code> (a past edit dropped something durable) / <code>unknown</code>.</li>
+<li><strong>Trap.</strong> Age is not a result. It only tells you where to look first.</li>
+</ul>
+<h3 id="importance-what-is-lost-if-it-vanishes">Importance - what is lost if it vanishes?</h3>
+<ul>
+<li><strong>Question.</strong> Who or what depends on this? What does it cost if it is wrong, or gone?</li>
+<li><strong>Evidence.</strong> Proxies only: usage, inbound references, open work on it, whether it is the only home of a fact, and stakes - a wrong credit, a wrong number or a wrong instruction costs more than a missing nicety.</li>
+<li><strong>Result.</strong> <code>load-bearing</code> / <code>useful</code> / <code>marginal</code> / <code>unknown</code>.</li>
+<li><strong>Trap.</strong> Importance cannot be read off the page. If no proxy exists, say <code>unknown</code> and ask the owner. Do not invent a ranking.</li>
+</ul>
+<h2 id="from-three-results-to-one-verdict">From three results to one verdict</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Verdict</th><th>When</th><th>Reason code</th></tr></thead>
+<tbody>
+<tr><td><strong>Keep</strong></td><td>Unique, valid, and at least useful</td><td>-</td></tr>
+<tr><td><strong>Refresh</strong></td><td>Still needed, but expired, eroded or mislabeled. Fix it in place</td><td>Outdated</td></tr>
+<tr><td><strong>Distill</strong></td><td>Duplicated or overlapping. Its durable content moves to a survivor or a record, then it retires</td><td>Redundant</td></tr>
+<tr><td><strong>Archive</strong></td><td>Marginal, with nothing durable to save</td><td>Trivial</td></tr>
+<tr><td><strong>Ask</strong></td><td>An <code>unknown</code> on any axis would change the verdict</td><td>-</td></tr>
+</tbody>
+</table></div>
+<p>The reason codes are the three axes failing: Redundant is semantic, Outdated is temporal, Trivial is importance.</p>
+<p>Rules that hold across systems:</p>
+<ul>
+<li><strong>Important and wrong means Refresh, never Archive.</strong> An expired item people rely on needs repair.</li>
+<li><strong>Redundant but load-bearing means Keep.</strong> Some repetition is deliberate - a block every item must carry to stand alone. Check why it repeats before removing it.</li>
+<li><strong>Zero is a valid result.</strong> If nothing deserves to be retired, say so. Do not manufacture merges to look productive.</li>
+<li><strong>Trivial is the contested call.</strong> Show the evidence and let the owner overrule.</li>
+</ul>
+<h2 id="principles">Principles</h2>
+<ul>
+<li><strong>Knowledge moves first, items retire second.</strong> Nothing is retired until what it uniquely held is safe somewhere else and checked.</li>
+<li><strong>Evidence before verdict.</strong> Every verdict carries what was read and what was checked. No evidence, no verdict.</li>
+<li><strong>Retire reversibly. Never delete.</strong> Use the system's archive, not its delete. If asked to "just delete the junk", offer the reversible action and say it can be undone.</li>
+<li><strong>Do not upgrade status.</strong> A draft stays a draft, with its date. A guess stays a guess.</li>
+<li><strong>Dormant is not dead.</strong> Parked work keeps its home and its key documents, marked as parked with a date.</li>
+<li><strong>One plan, one approval, then act.</strong> Reads are free. Before the first write, show the whole plan and wait for a clear yes. After the yes, do the work rather than describing it.</li>
+</ul>
+<h2 id="workflow">Workflow</h2>
+<h3 id="0-resume">0. Resume</h3>
+<p>Find the ledger from earlier passes and read it. Skip items already decided unless they changed since.</p>
+<h3 id="1-scope">1. Scope</h3>
+<p>One unit per pass - one space, one folder, one project. A small finished pass beats a sprawling one.</p>
+<h3 id="2-inventory">2. Inventory</h3>
+<p>List every item with its signals for all three axes. Include history where the system keeps it. No verdict from a title. Record a <strong>scorecard</strong> of counts now, so the same counts after the pass show the result.</p>
+<h3 id="3-judge">3. Judge</h3>
+<p>For each item: its type (the system guide defines types), then the three axis results with evidence, then the verdict and reason code.</p>
+<h3 id="4-distill">4. Distill</h3>
+<p>Durable content is what will still matter in six months: decisions and their reasons, definitions and numbers that are still true with their sources, signature methods, open questions, and credits. It goes to one of two homes:</p>
+<ul>
+<li><strong>A survivor</strong> - the kept item that owns the topic. Preferred.</li>
+<li><strong>A standing record</strong> - one page or file per scope that grows by a dated section each pass.</li>
+</ul>
+<p>Every moved item keeps a pointer back to where it came from. Draft everything. Write nothing to the live system yet.</p>
+<h3 id="5-verify">5. Verify</h3>
+<p>Distilling is lossy on purpose, so measure the loss.</p>
+<ul>
+<li><strong>Claim coverage.</strong> For each source, list its durable claims. Each one is either carried into the survivor or record, or on a short dropped-on-purpose list with a reason. Anything in neither place is <strong>lost</strong>, and lost must be zero before going on.</li>
+<li><strong>Red-team once.</strong> Weakest claim, any status rounded up, any number or credit without a source.</li>
+<li><strong>References.</strong> List what points at each item being retired. Those pointers need fixing.</li>
+</ul>
+<h3 id="6-approve">6. Approve</h3>
+<p>Show one view and stop: the scorecard, every item with its three axis results and verdict, the drafts, the edits to kept items, and the Ask list as direct questions. A partial yes is normal - run exactly that subset. If nobody is there to answer, stop here and leave the plan as the output.</p>
+<h3 id="7-execute">7. Execute</h3>
+<p>In an order where a failure halfway loses nothing:</p>
+<ol>
+<li>Write refreshes, merges and the record. Confirm each landed.</li>
+<li>Fix pointers so old links lead to the survivor.</li>
+<li>Mark each retiring item with what replaced it.</li>
+<li>Retire in small batches. Confirm each batch before the next.</li>
+</ol>
+<p>Retry a failure once with corrected input, then record it and move on.</p>
+<h3 id="8-ledger">8. Ledger</h3>
+<p>One row per item touched: date, item, type, the three axis results, verdict, reason code, evidence, where its content went, and how to undo. The ledger is what turns a cleanup into an auditable decision, and it is the memory for the next pass.</p>
+<h3 id="9-keep-it-clean">9. Keep it clean</h3>
+<p>Offer, do not impose: an owner and a review date on what was kept, and a scheduled re-run that resumes from the ledger.</p>
+<h2 id="report-back">Report back</h2>
+<ul>
+<li>Scorecard, before and after, including claims carried, dropped on purpose and lost</li>
+<li>Links to the record and the ledger</li>
+<li>What failed or needs someone else</li>
+<li>The Ask list, still open</li>
+</ul>
+<p>Do not recap the steps.</p>
+<h2 id="what-this-method-cannot-do">What this method cannot do</h2>
+<p>Say these plainly when they apply. They are limits of the method, not of effort.</p>
+<ul>
+<li><strong>Semantic.</strong> It only understands what it has actually read. Overlap across a large collection is found by clustering first, so a pair that lands in different clusters can be missed. A contradiction spread across many items is harder to see than one between two.</li>
+<li><strong>Temporal.</strong> It cannot know the world changed unless the evidence is reachable from here. <code>unknown</code> will be common, and it is the honest result.</li>
+<li><strong>Importance.</strong> It never sees importance directly, only proxies. With no usage data and no owner to ask, it cannot rank.</li>
+<li><strong>Distilling.</strong> Claim coverage is a careful second read, not a proof. On anything high-stakes, have someone who did not write the distilled version check it against the sources.</li>
+</ul>
+<h2 id="system-contract">System contract</h2>
+<p>A system guide is a short document that answers these for one system. Save a new one as <code>references/&lt;system&gt;.md</code>, beside the others.</p>
+<ol>
+<li><strong>Scope unit</strong> - what one pass covers</li>
+<li><strong>Inventory</strong> - how to list every item and its place in the structure</li>
+<li><strong>Signals</strong> - what evidence exists for each axis, and where history lives</li>
+<li><strong>Types</strong> - the kinds of item in this system and how each goes stale</li>
+<li><strong>Verbs</strong> - how to refresh in place, where the survivor or record lives, the reversible retire action and its undo</li>
+<li><strong>Pointers</strong> - how old links keep working: a banner, a redirect, an alias</li>
+<li><strong>Approval surface</strong> - a plan in chat, a pull request, a review page</li>
+<li><strong>Ledger location</strong></li>
+<li><strong>Known limits</strong> - what the tools here cannot do</li>
+</ol>
+
+        <section class="files" aria-labelledby="files">
+          <h2 id="files">Files in this skill</h2>
+          <p>Keep these beside <code>SKILL.md</code>, at the same paths. The zip has them all.</p>
+        <details class="file-panel" id="file-references-confluence-md">
+          <summary><code>references/confluence.md</code><a class="file-raw" href="grooming/references/confluence.md" aria-label="references/confluence.md, raw file">Raw</a></summary>
+          <div class="file-body">
+<h3 id="confluence">Confluence</h3>
+<p>The Confluence guide for the grooming skill. Follow the workflow in this skill's <code>SKILL.md</code> and judge every page on its three axes. This file supplies only what is specific to Confluence, reached through the Atlassian Rovo v2 MCP.</p>
+<h4 id="scope-unit">Scope unit</h4>
+<p>One space or one page tree per pass. If the user did not say which, list spaces with page counts and ask once.</p>
+<h4 id="tools">Tools</h4>
+<p>Use the Atlassian Rovo v2 MCP. Call <code>getAccessibleAtlassianResources</code> once and pass the cloudId as a top-level argument beside <code>name</code> and <code>inputs</code>. A Confluence URL's hostname also works as cloudId.</p>
+<ul>
+<li>Direct: <code>searchConfluence</code> (CQL), <code>getConfluenceContent</code>, <code>createConfluenceContent</code>, <code>updateConfluenceContent</code>, <code>getJiraIssue</code>.</li>
+<li><code>executeRead</code>: <code>listConfluenceSpaces</code>, <code>getConfluenceSpace</code>, <code>listConfluenceContent</code>, <code>getConfluenceContentDescendants</code>, <code>getConfluenceContentAnalytics</code>, <code>listConfluenceContentVersions</code>, <code>getConfluenceContentVersion</code>, <code>diffConfluenceContentVersions</code>, <code>listConfluenceTasks</code>, <code>listConfluenceComments</code>, <code>listConfluenceAttachments</code>, <code>getConfluenceContentStatus</code>, <code>getContentFormatGuide</code>.</li>
+<li><code>executeWrite</code>: <code>addLabelsToConfluenceContent</code>, <code>moveConfluenceContent</code>, <code>setConfluenceContentStatus</code>, <code>archiveConfluenceContent</code>, <code>unarchiveConfluenceContent</code>, <code>restoreConfluenceContentVersion</code>.</li>
+</ul>
+<p>These names were confirmed with <code>discover</code>. The catalog changes. If a call fails as unknown, run <code>discover</code> with a plain verb-plus-object query and use what it returns. Never guess an operation name. Do not call <code>executeDestructive</code> in this workflow.</p>
+<p>Input names that are easy to get wrong:</p>
+<ul>
+<li><code>getConfluenceSpace</code> takes <code>spaceIdOrKey</code>.</li>
+<li><code>getContentFormatGuide</code> takes <code>toolName</code>: <code>updateConfluencePage</code> or <code>createConfluencePage</code>.</li>
+<li><code>listConfluenceComments</code> takes <code>content-id</code>. It reads one page per call.</li>
+<li><code>getConfluenceContentVersion</code> returns only metadata unless you pass <code>content_format</code>.</li>
+<li><code>listConfluenceContent</code> accepts <code>status: archived</code>. It has no status for the trash.</li>
+</ul>
+<h4 id="inventory">Inventory</h4>
+<ul>
+<li>Pages and blog posts: <code>searchConfluence</code> with <code>space = "KEY" AND type in (page, blogpost) ORDER BY lastmodified ASC</code>, paged to the end. Live docs come back as pages.</li>
+<li>Tree: <code>getConfluenceContentDescendants</code> from the space <code>homepageId</code>, depth 10. Gives parent ids and catches whiteboards, databases and folders.</li>
+<li>Archived pages: <code>listConfluenceContent</code> with the space id and <code>status: archived</code>.</li>
+<li>Read <code>detail: summary</code> for every page, <code>detail: full</code> only for pages that might be refreshed or distilled. A summary read also returns <code>totalViews</code> and the version number. The MCP has hourly call limits by plan.</li>
+</ul>
+<h4 id="signals-for-each-axis">Signals for each axis</h4>
+<div class="table-wrap"><table>
+<thead><tr><th>Axis</th><th>Evidence in Confluence</th></tr></thead>
+<tbody>
+<tr><td>Semantic</td><td>The page body. Duplicates by similar titles and by searching a distinctive phrase. A banner or status the page declares about itself</td></tr>
+<tr><td>Temporal, forward</td><td>The status of any Jira issue it cites, whether linked pages still exist, whether a newer page covers the topic. Last-modified date only as a place to start. To check links, read the page as HTML. A link whose address contains <code>createpage.action</code> points to a page that no longer exists</td></tr>
+<tr><td>Temporal, backward</td><td><code>listConfluenceContentVersions</code>, <code>getConfluenceContentVersion</code> and <code>diffConfluenceContentVersions</code> - compare a rewritten page with its earlier versions for content that was dropped. A version message such as "rewritten" says where to look</td></tr>
+<tr><td>Importance</td><td><code>totalViews</code> from a summary read, <code>getConfluenceContentAnalytics</code> (an empty viewers list means nobody opened it in the window), open tasks from one <code>listConfluenceTasks</code> call with <code>spaceId</code> and <code>status: incomplete</code>, open comments from <code>listConfluenceComments</code> with <code>resolution-status: open</code>, one page per call, references from other pages, attachments</td></tr>
+</tbody>
+</table></div>
+<p>Confluence is ground truth and Jira status drifts. Read Jira as evidence. Never change Jira as part of this. When a refresh copies a Jira status onto a page, name Jira and date the read. Issues that were all edited within minutes of each other may be staged, not worked.</p>
+<h4 id="types">Types</h4>
+<div class="table-wrap"><table>
+<thead><tr><th>Type</th><th>Examples</th><th>How it goes stale</th></tr></thead>
+<tbody>
+<tr><td>Hub</td><td>Space home, index pages</td><td>Refresh it, never archive it</td></tr>
+<tr><td>Record</td><td>Decisions, post-incident reviews, lessons learned, submitted documents, notices held on file</td><td>It does not. Age is irrelevant</td></tr>
+<tr><td>Reference</td><td>Specs, how-tos, configuration, boilerplate</td><td>When the thing it describes changes</td></tr>
+<tr><td>Working</td><td>Drafts, meeting notes, plans, status pages</td><td>When the work ends</td></tr>
+<tr><td>Scaffold</td><td>Empty or untitled docs, untouched templates, test artifacts</td><td>It was never alive</td></tr>
+</tbody>
+</table></div>
+<p>Overrides:</p>
+<ul>
+<li>A page with open tasks or open comments is live work. Keep or Ask, never a silent Archive.</li>
+<li>A page that declares its own status - a "sample data" banner, a "source of record" note - is deliberate. Keep.</li>
+<li>Someone else's page, or one edited in the last 30 days: Ask.</li>
+<li>A parent with live children cannot be archived as is. Move the keepers out first, or keep the parent.</li>
+</ul>
+<h4 id="verbs">Verbs</h4>
+<ul>
+<li><strong>Refresh.</strong> Edit the page in place, in this order:
+<ol>
+<li>Call <code>getContentFormatGuide</code> once, and <code>getConfluenceSpace</code> for space instructions.</li>
+<li>Read the page as HTML with <code>draft: true</code> and keep its <code>snapshotToken</code>. If the draft read fails with a server error, read the published page and use that token.</li>
+<li>Change single nodes with <code>edits</code> (<code>replaceNode</code>, <code>insertNodeBefore</code>), keyed by <code>data-local-id</code>. Do not resend the whole body. Take the ids from the same read as the token. A published read and a draft read give different ids.</li>
+<li>Send the call with <code>dryRun: true</code> and read the HTML it returns. Then send the same call without it.</li>
+<li>Confirm with <code>diffConfluenceContentVersions</code> between the old version and the new one.</li>
+</ol></li>
+<li><strong>Dates.</strong> Write each date as <code>&lt;time datetime="YYYY-MM-DD"&gt;</code>. A Markdown read drops dates, so check them in HTML.</li>
+<li><strong>Undo a refresh.</strong> Restore the earlier version from the page history, or with <code>restoreConfluenceContentVersion</code>.</li>
+<li><strong>Survivor.</strong> The Keep page that owns the topic.</li>
+<li><strong>Record.</strong> One standing page per space titled <code>Decision record</code>, under the space home. Each pass appends a dated section: Decisions, Still true, Open questions, Lessons, Parked.</li>
+<li><strong>Retire.</strong> <code>archiveConfluenceContent</code>, one page per call, leaves before parents, at most 25 per batch. After each batch re-run the inventory search and confirm the pages left the current set.</li>
+<li><strong>Undo.</strong> <code>unarchiveConfluenceContent</code> with the content id.</li>
+<li><strong>Retire in place.</strong> When history should stay browsable, set a <code>Retired</code> content status and a banner instead of archiving.</li>
+</ul>
+<h4 id="pointers">Pointers</h4>
+<p>Confluence has no redirects.</p>
+<ul>
+<li>Add a banner to the top of each distilled page before archiving it: <code>Archived &lt;date&gt;. Replaced by &lt;link&gt;.</code> An archived page cannot be edited until restored.</li>
+<li>Repoint links on live pages to the survivor or the record. These edits change kept pages, so list them in the plan.</li>
+<li>Label each archived page <code>archived-&lt;mon&gt;-&lt;yyyy&gt;</code>, plus <code>distilled</code> where its content moved. Labels cannot contain spaces.</li>
+</ul>
+<h4 id="approval-surface">Approval surface</h4>
+<p>The plan in chat. Nothing is written until the user says yes.</p>
+<h4 id="ledger-location">Ledger location</h4>
+<p>A <code>Cleanup ledger</code> page under the space home. Create it with <code>createConfluenceContent</code>, <code>contentType: page</code>, and a parent of the space id plus the <code>homepageId</code>. Add the original parent id to each row so a restore can put the page back where it was.</p>
+<h4 id="known-limits">Known limits</h4>
+<ul>
+<li><strong>Tested so far.</strong> Inventory, refresh in place and the ledger page have run on a live space. Banner, label, move, archive, unarchive and version restore have not.</li>
+<li><strong>The trash cannot be listed.</strong> A deleted page is invisible here. Say so, and ask the owner to check the space trash.</li>
+<li><strong>Markdown reads are lossy.</strong> They drop dates and link targets. Use HTML for anything you will edit or verify.</li>
+<li><strong>No backlinks operation.</strong> A text search for the title can miss link macros. Say the reference check is partial.</li>
+<li><strong>Labels can be added, but no remove-label operation was found.</strong> Treat labels as permanent. Never label Keep pages.</li>
+<li><strong>Archive takes one content id, with no option for children.</strong> Go leaves first and re-list descendants after archiving any parent.</li>
+<li><strong>Account mismatch.</strong> The connector can sign in as a different account than the content owner. <code>currentUser()</code> filters then return nothing, silently. Scope by space, not by person.</li>
+<li><strong>Permissions.</strong> Ordinary users can usually archive only their own pages. On a permission error do not retry. Collect those pages for a space admin. For hundreds of pages, hand the approved list to a space admin for bulk archive in the Confluence UI.</li>
+<li><strong>AI answers.</strong> Archiving is documented to take a page out of the tree and quick search. What Rovo or another assistant reads depends on how its knowledge is scoped. Do not promise that archiving changes its answers.</li>
+</ul>
+          </div>
+        </details>
+        <details class="file-panel" id="file-references-prompt-library-md">
+          <summary><code>references/prompt-library.md</code><a class="file-raw" href="grooming/references/prompt-library.md" aria-label="references/prompt-library.md, raw file">Raw</a></summary>
+          <div class="file-body">
+<h3 id="prompt-library-in-git">Prompt library in git</h3>
+<p>The guide for a library of prompts kept as files in a git repository. Follow the workflow in this skill's <code>SKILL.md</code>. This file supplies only what is specific to a prompt library in git: finding prompts that drifted from their name or credit, content that past rewrites dropped, real duplicates and shared boilerplate, then refreshing, merging or retiring them through a pull request.</p>
+<h4 id="scope-unit-2">Scope unit</h4>
+<p>One repository or one folder of prompt files per pass.</p>
+<h4 id="inventory-2">Inventory</h4>
+<p>List every prompt file. For each one record:</p>
+<ul>
+<li>Frontmatter: credit, category, level, tags, source link</li>
+<li>The job, in one line: who uses it, on what input, to get what output</li>
+<li>Its unique content, with any block shared across the library stripped out</li>
+<li>Its history: <code>git log --follow</code> on the file, and the text before each large rewrite</li>
+</ul>
+<p>Measure shared boilerplate before judging anything. Count the lines that appear word for word in many files. It tells you how much of each prompt is its own.</p>
+<h4 id="signals-for-each-axis-2">Signals for each axis</h4>
+<div class="table-wrap"><table>
+<thead><tr><th>Axis</th><th>Evidence in a prompt library</th></tr></thead>
+<tbody>
+<tr><td>Semantic</td><td>The job each prompt does and the output it produces. Two prompts overlap when they do the same job for the same output, not when they share a framework or a word in the title. A prompt is <strong>mislabeled</strong> when its content no longer matches its name, its credit or its tags</td></tr>
+<tr><td>Temporal, forward</td><td>Named models, tools, products, years, URLs and statistics. Evergreen methods do not expire</td></tr>
+<tr><td>Temporal, backward</td><td><code>git show &lt;commit&gt;:&lt;file&gt;</code> for the version before each rewrite. List what the old version held that the current one lacks: the signature mechanism, named frameworks, exact formats, thresholds, interaction pattern, source link</td></tr>
+<tr><td>Importance</td><td>Usage analytics if the site has any. Otherwise only proxies: whether it is the only prompt for its job, whether a credit to a named person is still accurate, and coverage gaps by level or category. With no usage data, importance between prompts is <code>unknown</code> - ask the owner</td></tr>
+</tbody>
+</table></div>
+<p>A wrong credit outranks a missing detail. A prompt that carries someone's name but no longer contains their method is the first thing to fix.</p>
+<h4 id="types-2">Types</h4>
+<div class="table-wrap"><table>
+<thead><tr><th>Type</th><th>What it is</th><th>How it goes stale</th></tr></thead>
+<tbody>
+<tr><td>Method prompt</td><td>Applies a named framework</td><td>When a rewrite flattens the framework into generic steps</td></tr>
+<tr><td>Credited prompt</td><td>Adapted from a named author or community</td><td>When its content drifts from the source while the credit stays</td></tr>
+<tr><td>Interview prompt</td><td>Works by asking the user questions in turn</td><td>When a rewrite turns it into a one-shot answer</td></tr>
+<tr><td>Contract block</td><td>Text every prompt carries so it stands alone when copied</td><td>It does not. It is deliberate repetition</td></tr>
+</tbody>
+</table></div>
+<h4 id="verbs-2">Verbs</h4>
+<ul>
+<li><strong>Refresh.</strong> Edit the file in place. Restore what was lost into the library's current structure. Keep improvements the rewrite made, such as replacing a hard-coded scenario with the user's own inputs.</li>
+<li><strong>Distill.</strong> Merge true duplicates into one survivor. When one file holds two different jobs, split the second into its own file under an honest name.</li>
+<li><strong>Retire.</strong> Move the file to an <code>archive/</code> folder with a frontmatter line naming what replaced it. Git keeps the rest.</li>
+<li><strong>Undo.</strong> Revert the commit.</li>
+</ul>
+<p>File names and numbers are identities, because links point at them. Never renumber. A new prompt takes the next free number.</p>
+<h4 id="pointers-2">Pointers</h4>
+<p>Links to a prompt use its file name. If a prompt is retired, the site needs a redirect from the old name to the survivor, and the README index needs the row moved or removed.</p>
+<h4 id="approval-surface-2">Approval surface</h4>
+<p>A pull request. The branch is the draft and the merge is the yes. Put the Ask list in the pull request description.</p>
+<h4 id="ledger-location-2">Ledger location</h4>
+<p><code>grooming/LEDGER.md</code> in the repository, outside the folder the site build reads. One row per prompt, including the ones that were kept.</p>
+<h4 id="known-limits-2">Known limits</h4>
+<ul>
+<li><strong>No usage data in a repo.</strong> It cannot tell which prompts people use.</li>
+<li><strong>Sources are not re-read.</strong> Restoring from git history recovers what the repo once said. It does not confirm the repo matched the original author in the first place. Say so when a credit matters.</li>
+<li><strong>Shared blocks cut both ways.</strong> A contract block that every prompt carries can contradict one prompt's own rules. Check each prompt against the block it inherits.</li>
+</ul>
+          </div>
+        </details>
+        </section>
+      </article>
+      <textarea id="source" hidden readonly aria-hidden="true">---
+name: grooming
+description: Grooms any body of content, such as a wiki or Confluence space, a prompt library in git, a backlog, a drive or a set of repos. Judges every item on three separate axes (semantic, temporal, importance), moves durable knowledge to one home, then retires the rest reversibly with a ledger. Ships with guides for Confluence through the Atlassian Rovo MCP and for a prompt library kept in git. Use whenever the user asks to groom, clean up, tidy, declutter, distill, consolidate, dedupe, prune, audit, rebuild, retire or archive a collection, a Confluence space, a prompts repo or a set of system prompts, asks what is stale, duplicated or dead in one, or wants cleaner knowledge for Rovo or other AI assistants, even if they never say the word archive.
+---
+
+# Grooming
+
+Grooming is three questions asked of every item in a collection, then one decision. Most cleanups fail because they ask one question - usually &quot;how old is it?&quot; - and treat the answer as the decision.
+
+The method knows nothing about any particular system. A **system guide** supplies that: how to list items, what evidence exists, how to retire something reversibly. Two guides ship with this skill:
+
+- [Confluence](references/confluence.md), through the Atlassian Rovo v2 MCP
+- [A prompt library in git](references/prompt-library.md)
+
+Read the guide for the system in front of you, then run this workflow. If none fits, fill in the system contract at the end yourself, show it to the owner, and save it beside the others before starting.
+
+## The three axes
+
+Judge each axis on its own evidence. Record all three before deciding anything. Each one can come back `unknown`, and that is a legitimate answer.
+
+### Semantic - what does it say, and does anything else say it?
+
+- **Question.** What job does this item do or what claims does it hold? Is that unique, overlapping, duplicated or contradicted elsewhere?
+- **Evidence.** Reading the item itself. Clustering by job, then comparing items inside a cluster side by side.
+- **Result.** `unique` / `overlaps &lt;item&gt;` / `duplicate of &lt;item&gt;` / `contradicts &lt;item&gt;` / `mislabeled` (the name or credit no longer matches the content).
+- **Trap.** Similar titles are a hint, not a verdict. Two items can share a framework and do different jobs. Two items can share a name and nothing else.
+
+### Temporal - is it still true, and what did time take from it?
+
+Time runs in two directions here. Check both.
+
+- **Forward: is it still true now?** A page goes stale when the thing it describes changes, not when the calendar moves. Ask what would have to change in the world for this to be wrong, then check whether it has.
+- **Backward: what did earlier versions hold that this one dropped?** Past rewrites and past cleanups are where durable content most often gets lost. Where the system keeps history, compare the item against its own earlier versions.
+- **Result.** `valid` / `expired` / `eroded` (a past edit dropped something durable) / `unknown`.
+- **Trap.** Age is not a result. It only tells you where to look first.
+
+### Importance - what is lost if it vanishes?
+
+- **Question.** Who or what depends on this? What does it cost if it is wrong, or gone?
+- **Evidence.** Proxies only: usage, inbound references, open work on it, whether it is the only home of a fact, and stakes - a wrong credit, a wrong number or a wrong instruction costs more than a missing nicety.
+- **Result.** `load-bearing` / `useful` / `marginal` / `unknown`.
+- **Trap.** Importance cannot be read off the page. If no proxy exists, say `unknown` and ask the owner. Do not invent a ranking.
+
+## From three results to one verdict
+
+| Verdict | When | Reason code |
+|---|---|---|
+| **Keep** | Unique, valid, and at least useful | - |
+| **Refresh** | Still needed, but expired, eroded or mislabeled. Fix it in place | Outdated |
+| **Distill** | Duplicated or overlapping. Its durable content moves to a survivor or a record, then it retires | Redundant |
+| **Archive** | Marginal, with nothing durable to save | Trivial |
+| **Ask** | An `unknown` on any axis would change the verdict | - |
+
+The reason codes are the three axes failing: Redundant is semantic, Outdated is temporal, Trivial is importance.
+
+Rules that hold across systems:
+
+- **Important and wrong means Refresh, never Archive.** An expired item people rely on needs repair.
+- **Redundant but load-bearing means Keep.** Some repetition is deliberate - a block every item must carry to stand alone. Check why it repeats before removing it.
+- **Zero is a valid result.** If nothing deserves to be retired, say so. Do not manufacture merges to look productive.
+- **Trivial is the contested call.** Show the evidence and let the owner overrule.
+
+## Principles
+
+- **Knowledge moves first, items retire second.** Nothing is retired until what it uniquely held is safe somewhere else and checked.
+- **Evidence before verdict.** Every verdict carries what was read and what was checked. No evidence, no verdict.
+- **Retire reversibly. Never delete.** Use the system&#x27;s archive, not its delete. If asked to &quot;just delete the junk&quot;, offer the reversible action and say it can be undone.
+- **Do not upgrade status.** A draft stays a draft, with its date. A guess stays a guess.
+- **Dormant is not dead.** Parked work keeps its home and its key documents, marked as parked with a date.
+- **One plan, one approval, then act.** Reads are free. Before the first write, show the whole plan and wait for a clear yes. After the yes, do the work rather than describing it.
+
+## Workflow
+
+### 0. Resume
+Find the ledger from earlier passes and read it. Skip items already decided unless they changed since.
+
+### 1. Scope
+One unit per pass - one space, one folder, one project. A small finished pass beats a sprawling one.
+
+### 2. Inventory
+List every item with its signals for all three axes. Include history where the system keeps it. No verdict from a title. Record a **scorecard** of counts now, so the same counts after the pass show the result.
+
+### 3. Judge
+For each item: its type (the system guide defines types), then the three axis results with evidence, then the verdict and reason code.
+
+### 4. Distill
+Durable content is what will still matter in six months: decisions and their reasons, definitions and numbers that are still true with their sources, signature methods, open questions, and credits. It goes to one of two homes:
+
+- **A survivor** - the kept item that owns the topic. Preferred.
+- **A standing record** - one page or file per scope that grows by a dated section each pass.
+
+Every moved item keeps a pointer back to where it came from. Draft everything. Write nothing to the live system yet.
+
+### 5. Verify
+Distilling is lossy on purpose, so measure the loss.
+
+- **Claim coverage.** For each source, list its durable claims. Each one is either carried into the survivor or record, or on a short dropped-on-purpose list with a reason. Anything in neither place is **lost**, and lost must be zero before going on.
+- **Red-team once.** Weakest claim, any status rounded up, any number or credit without a source.
+- **References.** List what points at each item being retired. Those pointers need fixing.
+
+### 6. Approve
+Show one view and stop: the scorecard, every item with its three axis results and verdict, the drafts, the edits to kept items, and the Ask list as direct questions. A partial yes is normal - run exactly that subset. If nobody is there to answer, stop here and leave the plan as the output.
+
+### 7. Execute
+In an order where a failure halfway loses nothing:
+
+1. Write refreshes, merges and the record. Confirm each landed.
+2. Fix pointers so old links lead to the survivor.
+3. Mark each retiring item with what replaced it.
+4. Retire in small batches. Confirm each batch before the next.
+
+Retry a failure once with corrected input, then record it and move on.
+
+### 8. Ledger
+One row per item touched: date, item, type, the three axis results, verdict, reason code, evidence, where its content went, and how to undo. The ledger is what turns a cleanup into an auditable decision, and it is the memory for the next pass.
+
+### 9. Keep it clean
+Offer, do not impose: an owner and a review date on what was kept, and a scheduled re-run that resumes from the ledger.
+
+## Report back
+
+- Scorecard, before and after, including claims carried, dropped on purpose and lost
+- Links to the record and the ledger
+- What failed or needs someone else
+- The Ask list, still open
+
+Do not recap the steps.
+
+## What this method cannot do
+
+Say these plainly when they apply. They are limits of the method, not of effort.
+
+- **Semantic.** It only understands what it has actually read. Overlap across a large collection is found by clustering first, so a pair that lands in different clusters can be missed. A contradiction spread across many items is harder to see than one between two.
+- **Temporal.** It cannot know the world changed unless the evidence is reachable from here. `unknown` will be common, and it is the honest result.
+- **Importance.** It never sees importance directly, only proxies. With no usage data and no owner to ask, it cannot rank.
+- **Distilling.** Claim coverage is a careful second read, not a proof. On anything high-stakes, have someone who did not write the distilled version check it against the sources.
+
+## System contract
+
+A system guide is a short document that answers these for one system. Save a new one as `references/&lt;system&gt;.md`, beside the others.
+
+1. **Scope unit** - what one pass covers
+2. **Inventory** - how to list every item and its place in the structure
+3. **Signals** - what evidence exists for each axis, and where history lives
+4. **Types** - the kinds of item in this system and how each goes stale
+5. **Verbs** - how to refresh in place, where the survivor or record lives, the reversible retire action and its undo
+6. **Pointers** - how old links keep working: a banner, a redirect, an alias
+7. **Approval surface** - a plan in chat, a pull request, a review page
+8. **Ledger location**
+9. **Known limits** - what the tools here cannot do
+</textarea>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <p>A free collection by <a href="https://sidc.ai/">Siddhartha Chaturvedi</a>. Free to copy and adapt.</p>
+      <p>For agents: <a href="../llms.txt">llms.txt</a> · <a href="../index.md">index.md</a> · <a href="../index.json">index.json</a> · <a href="https://github.com/siddharthachaturvedi/prompts" rel="noopener">source on GitHub</a></p>
+      <p class="credits">Every page reads two ways, for people and for agents. From <a href="https://parallel.ai/" rel="noopener">parallel.ai</a>, with thanks: the Human / Agents switch.</p>
+    </footer>
+  </div>
+  <div class="view-switch" role="group" aria-label="Read this page as" hidden>
+    <button type="button" data-view="human" aria-pressed="true"><span class="dot" aria-hidden="true"></span>Human</button>
+    <button type="button" data-view="agents" aria-pressed="false"><span class="dot" aria-hidden="true"></span>Agents</button>
+  </div>
+  <p class="visually-hidden" role="status" id="status"></p>
+</body>
+</html>

@@ -1,6 +1,6 @@
 ---
 name: handoff
-description: Moves work between agents or sessions with nothing lost - a brief going out that says where things stand and what the receiver may do, and a report coming back that says what changed and what was not verified. Use when the user asks to hand off, pick up a brief or a handoff note, continue in another tool, move a chat somewhere else, brief another agent, wrap up a long session, or report on finished work.
+description: Moves work between agents or sessions with nothing lost. A brief goes out saying where things stand and what the receiver may do, and a report comes back saying what changed and what was not verified. Use when the user asks to hand off, pick up a brief or a handoff note, continue in another tool, move a chat somewhere else, brief another agent, wrap up a long session, or report on finished work.
 ---
 
 # Handoff

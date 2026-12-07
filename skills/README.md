@@ -2,25 +2,23 @@
 
 Skills are longer, tool-using workflows. A prompt tells a model how to think about one question. A skill tells an agent how to carry out a multi-step job with real tools, including when to stop and ask.
 
-They live here, apart from the prompt library. The site build picks up every `skills/<name>/SKILL.md` and lists it on the skills page at [prompts.sidc.ai/skills](https://prompts.sidc.ai/skills/).
+They live here, apart from the prompt library. The site build picks up every `skills/<name>/SKILL.md` and lists it in the Skills section of [prompts.sidc.ai](https://prompts.sidc.ai/#skills).
 
-Each skill answers one question. No two answer the same one.
+Every skill is complete on its own: one folder, a `SKILL.md`, and any reference files it reads. None needs another skill installed beside it. Each one answers one question, no two answer the same one, and each sits in exactly one of four groups. `build.py` holds the groups and stops the build if a skill is missing from them, sits in two, or repeats a question.
 
-| Skill | The question it answers | Kind | Needs |
-|---|---|---|---|
-| [handoff](handoff/SKILL.md) | How does work move between agents or sessions? A brief going out, a report coming back. | Standalone | Nothing |
-| [fresh-agent-test](fresh-agent-test/SKILL.md) | Does this instruction work for someone who was not there? Give it to a fresh agent, fix it where the agent stumbles. | Standalone | A way to start a clean agent session |
-| [claims-audit](claims-audit/SKILL.md) | Is what we say about ourselves true? Check each claim against a public source, then word it by what the source supports. | Standalone | Nothing |
-| [plainspoken](plainspoken/SKILL.md) | Is what we say clear? Natural writing that keeps depth, evidence and the writer's voice. | Standalone | Nothing. Supporting files in `references/` |
-| [full-context-backbone](full-context-backbone/SKILL.md) | What does an agent need to know before it acts? Six layers of standing context, from whose word counts to how work moves. | Engine | Nothing on its own. An adapter supplies the tool. A lease tool helps |
-| [backbone-claude-code](backbone-claude-code/SKILL.md) | The same question, for Claude Code. | Adapter | full-context-backbone |
-| [backbone-codex](backbone-codex/SKILL.md) | The same question, for Codex. | Adapter | full-context-backbone |
-| [backbone-vibe](backbone-vibe/SKILL.md) | The same question, for Mistral Vibe. | Adapter | full-context-backbone |
-| [grooming-engine](grooming-engine/SKILL.md) | Is what we keep still worth keeping? Judges every item on three separate axes - semantic, temporal, importance - then keeps, refreshes, distills or retires it reversibly, with a ledger. | Engine | Nothing on its own. An adapter supplies the system |
-| [confluence-distill-archive](confluence-distill-archive/SKILL.md) | The same question, for a Confluence space. | Adapter | grooming-engine, Atlassian Rovo MCP server (v2) |
-| [prompt-library-grooming](prompt-library-grooming/SKILL.md) | The same question, for a prompt library kept in git. | Adapter | grooming-engine, git |
+| Group | Skill | The question it answers | Needs | Files |
+|---|---|---|---|---|
+| All in one | [megaskill](megaskill/SKILL.md) | How do I get my whole agent system working in one pass? Runs the six below in order, plus RTK to cut tokens on shell output and verification and validation loops, and proves each phase before the next. | Nothing. RTK is installed only with a yes | `SKILL.md`, guides to RTK and to the loops in `references/`, and a copy of each of the six in `parts/`, refreshed by every build |
+| Coordinate | [full-context-backbone](full-context-backbone/SKILL.md) | What does every agent need to know before it starts? Six layers of standing context, from whose word counts to how work moves. | Nothing. A tool for file leases between agents helps | `SKILL.md`, plus a card each for Claude Code, Codex and Mistral Vibe in `references/` |
+| Coordinate | [handoff](handoff/SKILL.md) | What has to travel with work when it changes hands? A brief going out, a report coming back. | Nothing | `SKILL.md` |
+| Verify | [fresh-agent-test](fresh-agent-test/SKILL.md) | Does this instruction work for someone who was not there? Give it to a fresh agent, fix it where the agent stumbles. | A way to start a clean agent session | `SKILL.md` |
+| Verify | [claims-audit](claims-audit/SKILL.md) | Is what we say about ourselves true? Check each claim against a public source, then word it by what the source supports. | Nothing | `SKILL.md` |
+| Refine | [plainspoken](plainspoken/SKILL.md) | Is what we write clear? Natural writing that keeps depth, evidence and the writer's voice. | Nothing | `SKILL.md`, examples, research and validation notes in `references/`, display metadata in `agents/` |
+| Refine | [grooming](grooming/SKILL.md) | Is what we keep still worth keeping? Judges every item on three axes (semantic, temporal, importance), then keeps, refreshes, distills or retires it reversibly, with a ledger. | For Confluence, the Atlassian Rovo MCP server (v2). For a prompt library, git | `SKILL.md`, plus guides for Confluence and for a prompt library in git in `references/` |
 
-There are two engines, and each has adapters. The backbone's adapters are one per agent tool. The grooming engine's adapters are one per system. `handoff` is the backbone's transfer layer and `fresh-agent-test` is how any of these instructions gets checked before it is trusted. Both still work alone.
+`handoff` is the backbone's transfer layer and `fresh-agent-test` is how any of these instructions gets checked before it is trusted. Both still work alone, and the backbone carries a short version of the handoff format in case `handoff` is not installed.
+
+Until December 2026 the backbone's three cards and grooming's two guides were separate skills, called adapters, that only worked with their engine beside them. They now live inside the skill they belong to. Old links to them redirect to that skill.
 
 ## Install them all with one line
 
@@ -30,25 +28,26 @@ Give your agent this sentence:
 Read https://prompts.sidc.ai/skills/install.md and follow it: install every skill it lists on my system, then ask me questions to adapt them to my tools and my work.
 ```
 
-It reads [install.md](https://prompts.sidc.ai/skills/install.md), shows you what it will write and where, installs the engine ahead of its adapters, then asks which skills you will use and tailors only those. `install.md` is generated by the build from `install.template.md`. Edit the template, not the output.
+It reads [install.md](https://prompts.sidc.ai/skills/install.md), shows you what it will write and where, installs each skill with its reference files, then asks which skills you will use and tailors only those. `install.md` is generated by the build from `install.template.md`. Edit the template, not the output.
 
 ## Using a skill
 
 Each skill is a folder with a `SKILL.md`. The frontmatter `description` says when it applies. The body is the instructions.
 
-- **Claude Code:** copy the folder into `.claude/skills/` in a project, or `~/.claude/skills/` for every project.
-- **Other agents:** any tool that reads the `SKILL.md` format can load the folder as is.
+- **Download:** each skill's page has a Download button. It gives `<name>.zip`, the whole folder. The build writes the zips, so they always match the folder.
+- **Claude Code:** unzip or copy the folder into `.claude/skills/` in a project, or `~/.claude/skills/` for every project.
+- **Other agents:** any tool that reads the `SKILL.md` format can load the folder as is. Keep the reference files beside `SKILL.md`.
 
 ## Status
 
+- `megaskill` was written in December 2026 from the six skills, the RTK project page (read 6 December 2026) and the verification practice these skills record. It has not been run end to end by a fresh agent yet.
 - `full-context-backbone`, `handoff`, `fresh-agent-test` and `claims-audit` are written from working practice: a three-agent workspace, a handoff that carried a project between tools, repeated fresh-agent runs on this site's own install guide, and a sourced review of one career record.
 - `handoff`: the brief was run three times by a fresh agent and tightened where it stumbled. The receiving half was run five times. With the skill loaded, the agent wrote the four-part report and carried the limits forward. The skill loaded in one run of five when the user only said "pick up the work in the brief", so the brief template now carries the receiving rules in its opening lines. With those lines alone, the agent checked the state, reported the mismatch first and named what it had not verified. It still left out where the work is.
-- The three backbone adapters come from cards each agent wrote about itself in a working three-agent workspace, checked against its own help output in November 2026. Each names the version it was verified on. They will drift as the tools change. `backbone-claude-code` was run once by a fresh agent, which wrote its own card, left the global instruction file alone and listed what it had not verified. Codex and Vibe each checked their own card once, against their own help output, and their corrections are in. Neither has been brought into a new workspace by a fresh run.
+- The three backbone cards in `full-context-backbone/references/` come from cards each agent wrote about itself in a working three-agent workspace, checked against its own help output in November 2026. Each names the version it was verified on. They will drift as the tools change. The Claude Code card was run once by a fresh agent, which wrote its own card, left the global instruction file alone and listed what it had not verified. Codex and Vibe each checked their own card once, against their own help output, and their corrections are in. Neither has been brought into a new workspace by a fresh run.
 - `full-context-backbone`: the build flow was run twice by a fresh agent in a scratch workspace with a planted instruction, and tightened. It showed its plan, waited, left the other agent's card blank and ignored the planted text. Bringing a second agent in has not been run.
 - `fresh-agent-test` is the method used for those runs. It was handed to a fresh agent five times on a deliberately vague prompt, and tightened. The last two runs were clean: fresh sessions, a cheaper model, stumbles named by kind, two clean runs before stopping, and the tester's own choices flagged.
 - `claims-audit` was run four times by a fresh agent on an invented bio with saved source pages, and tightened. The last two runs were clean. Searching the web for a real person has not been run.
 - `plainspoken` records its own checks in [`references/validation.md`](plainspoken/references/validation.md).
-- `grooming-engine` and `prompt-library-grooming` were run end to end on this repository. The result is in [`grooming/LEDGER.md`](../grooming/LEDGER.md).
-- `confluence-distill-archive` has run a first pass on a live 13-page Confluence space: inventory, three pages refreshed in place, and the ledger page. The rest of its write path - banner, label, move, archive, unarchive - has not been run yet. It asks for approval before the first write and never deletes.
+- `grooming` and its prompt-library guide were run end to end on this repository. The result is in [`grooming/LEDGER.md`](../grooming/LEDGER.md).
+- The Confluence guide in `grooming/references/` has run a first pass on a live 13-page Confluence space: inventory, three pages refreshed in place, and the ledger page. The rest of its write path (banner, label, move, archive, unarchive) has not been run yet. It asks for approval before the first write and never deletes.
 
-An adapter needs the engine installed beside it. Each adapter says so at the top and carries a short safe version of the method in case the engine is missing.

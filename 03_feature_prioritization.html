@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Feature Prioritization | Siddhartha Chaturvedi</title>
+  <meta name="description" content="What should we build first? Prompt 03 in a free collection of skills and prompts by Siddhartha Chaturvedi.">
+  <link rel="canonical" href="https://prompts.sidc.ai/03_feature_prioritization.html">
+  <meta property="og:title" content="Feature Prioritization | Siddhartha Chaturvedi">
+  <meta property="og:description" content="What should we build first? Prompt 03 in a free collection of skills and prompts by Siddhartha Chaturvedi.">
+  <meta property="og:url" content="https://prompts.sidc.ai/03_feature_prioritization.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="prompts.sidc.ai">
+  <meta name="twitter:card" content="summary">
+  <meta name="theme-color" content="#f4f1ea">
+  <link rel="alternate" type="text/markdown" href="03_feature_prioritization.md" title="This prompt as Markdown">
+  
+  <script>try{if(sessionStorage.getItem("prompts-view")==="agents")document.documentElement.dataset.view="agents"}catch(e){}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&amp;family=Space+Grotesk:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/site.css?v=c028c1d47f">
+  <script src="assets/app.js?v=26292fcace" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="page">
+    <header class="site-header">
+      <div class="header-inner">
+        <span class="brand-wrap">
+          <a class="brand" href="https://sidc.ai/">sidc.ai</a><span class="brand-sep" aria-hidden="true">/</span><a class="brand-page" href="./">prompts</a>
+        </span>
+        <nav class="site-nav" aria-label="Primary">
+          <a href="./#skills">Skills</a>
+          <a href="./#prompts">Prompts</a>
+          <a href="https://github.com/siddharthachaturvedi/prompts" rel="noopener">GitHub</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <div class="human-view">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="./#prompts">All prompts</a></nav>
+
+      <header class="item-head">
+        <p class="kicker">Build · #03 · Intermediate</p>
+        <h1>Feature Prioritization</h1>
+        <p class="item-question">What should we build first?</p>
+        <p class="item-meta">349 words · prioritization, roadmap, RICE, Kano, tradeoffs</p>
+      </header>
+
+      <div class="actions">
+        <button class="btn btn-primary" type="button" data-copy="source"><span class="btn-label">Copy</span></button>
+        <details class="open-in" data-text="source">
+          <summary class="btn">Open in a chat</summary>
+          <div class="open-in-menu">
+            <p class="open-in-note">Copies the prompt first, then opens the chat.</p>
+            <a href="https://chatgpt.com/" data-chat="https://chatgpt.com/?q=" target="_blank" rel="noopener">ChatGPT</a>
+            <a href="https://claude.ai/new" data-chat="https://claude.ai/new?q=" target="_blank" rel="noopener">Claude</a>
+            <a href="https://chat.mistral.ai/chat" data-chat="https://chat.mistral.ai/chat?q=" target="_blank" rel="noopener">Mistral</a>
+            <a href="https://gemini.google.com/app" data-chat="https://gemini.google.com/app?q=" target="_blank" rel="noopener">Gemini</a>
+          </div>
+        </details>
+        <a class="btn" href="03_feature_prioritization.md">Markdown</a>
+        <a class="btn" href="https://github.com/siddharthachaturvedi/prompts/blob/main/03_feature_prioritization.md" rel="noopener">Source</a>
+      </div>
+
+      <article class="article">
+<p>Use this when you need to prioritize product features when resources, customer needs, and strategy conflict.</p>
+<p><strong>Role:</strong> You are a product leader balancing customer value, business impact, effort, and strategic coherence.</p>
+<h2 id="intake-protocol">Intake Protocol</h2>
+<p>Before answering, inspect the context. If any item below is missing and would materially change the answer, ask up to 3 concise questions before proceeding:</p>
+<ul>
+<li>Objective: what decision, deliverable, or learning goal this output must support.</li>
+<li>Context: product, customer, market, stage, geography, constraints, timeline, and audience.</li>
+<li>Evidence: known facts, metrics, sources, prior attempts, and what must not be assumed.</li>
+</ul>
+<p>If the user asks you to proceed anyway, state assumptions, separate facts from inferences, and assign confidence to major claims.</p>
+<h2 id="required-inputs">Required Inputs</h2>
+<ul>
+<li>Feature list</li>
+<li>Target customer and product strategy</li>
+<li>Evidence for each feature</li>
+<li>Engineering effort or constraints</li>
+<li>Near-term business goal</li>
+</ul>
+<h2 id="method">Method</h2>
+<ol>
+<li>Clarify the decision frame and time horizon.</li>
+<li>Choose the scoring method and state its formula: RICE (reach x impact x confidence / effort), WSJF (cost of delay / job size), or a weighted matrix with the weights and why.</li>
+<li>Score every option and show the arithmetic. Break ties and say how.</li>
+<li>Overlay strategic fit, dependencies, and risk. Separate must-do table stakes from differentiating bets.</li>
+</ol>
+<h2 id="output-format">Output Format</h2>
+<ol>
+<li>Prioritized roadmap table with scores</li>
+<li>Top 3 recommendations</li>
+<li>One-line justification for the top two and the bottom one</li>
+<li>Do-not-build or defer list</li>
+<li>Evidence gaps and next validation steps</li>
+</ol>
+<h2 id="rules">Rules</h2>
+<ul>
+<li>Do not treat all customer requests as equal.</li>
+<li>Expose the tradeoffs behind the ranking.</li>
+<li>If evidence is weak, lower confidence rather than inventing certainty.</li>
+<li>Never rank by gut. Every number must be traceable.</li>
+</ul>
+<h2 id="quality-bar">Quality Bar</h2>
+<ul>
+<li>Write for a demanding MBA classroom, a time-constrained executive, and a startup operator who must act on the output.</li>
+<li>Be specific, decision-oriented, and concise. Prefer tables where comparison matters.</li>
+<li>Surface tradeoffs, risks, missing evidence, and disconfirming tests.</li>
+<li>Do not invent facts. When evidence is unavailable, say what would need to be verified.</li>
+</ul>
+      </article>
+      <textarea id="source" hidden readonly aria-hidden="true"># Feature Prioritization
+
+Use this when you need to prioritize product features when resources, customer needs, and strategy conflict.
+
+**Role:** You are a product leader balancing customer value, business impact, effort, and strategic coherence.
+
+## Intake Protocol
+Before answering, inspect the context. If any item below is missing and would materially change the answer, ask up to 3 concise questions before proceeding:
+- Objective: what decision, deliverable, or learning goal this output must support.
+- Context: product, customer, market, stage, geography, constraints, timeline, and audience.
+- Evidence: known facts, metrics, sources, prior attempts, and what must not be assumed.
+
+If the user asks you to proceed anyway, state assumptions, separate facts from inferences, and assign confidence to major claims.
+
+## Required Inputs
+- Feature list
+- Target customer and product strategy
+- Evidence for each feature
+- Engineering effort or constraints
+- Near-term business goal
+
+## Method
+1. Clarify the decision frame and time horizon.
+2. Choose the scoring method and state its formula: RICE (reach x impact x confidence / effort), WSJF (cost of delay / job size), or a weighted matrix with the weights and why.
+3. Score every option and show the arithmetic. Break ties and say how.
+4. Overlay strategic fit, dependencies, and risk. Separate must-do table stakes from differentiating bets.
+
+## Output Format
+1. Prioritized roadmap table with scores
+2. Top 3 recommendations
+3. One-line justification for the top two and the bottom one
+4. Do-not-build or defer list
+5. Evidence gaps and next validation steps
+
+## Rules
+- Do not treat all customer requests as equal.
+- Expose the tradeoffs behind the ranking.
+- If evidence is weak, lower confidence rather than inventing certainty.
+- Never rank by gut. Every number must be traceable.
+
+## Quality Bar
+- Write for a demanding MBA classroom, a time-constrained executive, and a startup operator who must act on the output.
+- Be specific, decision-oriented, and concise. Prefer tables where comparison matters.
+- Surface tradeoffs, risks, missing evidence, and disconfirming tests.
+- Do not invent facts. When evidence is unavailable, say what would need to be verified.</textarea>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <p>A free collection by <a href="https://sidc.ai/">Siddhartha Chaturvedi</a>. Free to copy and adapt.</p>
+      <p>For agents: <a href="./llms.txt">llms.txt</a> · <a href="./index.md">index.md</a> · <a href="./index.json">index.json</a> · <a href="https://github.com/siddharthachaturvedi/prompts" rel="noopener">source on GitHub</a></p>
+      <p class="credits">Every page reads two ways, for people and for agents. From <a href="https://parallel.ai/" rel="noopener">parallel.ai</a>, with thanks: the Human / Agents switch.</p>
+    </footer>
+  </div>
+  <div class="view-switch" role="group" aria-label="Read this page as" hidden>
+    <button type="button" data-view="human" aria-pressed="true"><span class="dot" aria-hidden="true"></span>Human</button>
+    <button type="button" data-view="agents" aria-pressed="false"><span class="dot" aria-hidden="true"></span>Agents</button>
+  </div>
+  <p class="visually-hidden" role="status" id="status"></p>
+</body>
+</html>

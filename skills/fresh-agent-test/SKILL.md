@@ -1,6 +1,6 @@
 ---
 name: fresh-agent-test
-description: Tests any written instruction - a skill, a prompt, an install guide, a handoff brief - by giving it to a fresh agent that knows nothing else, then fixes the instruction where the agent stumbles. Use when the user asks whether a prompt or skill works, before publishing instructions for other people or agents, or after editing them.
+description: Tests any written instruction (a skill, a prompt, an install guide, a handoff brief) by giving it to a fresh agent that knows nothing else, then fixes the instruction where the agent stumbles. Use when the user asks whether a prompt or skill works, before publishing instructions for other people or agents, or after editing them.
 ---
 
 # Fresh agent test
