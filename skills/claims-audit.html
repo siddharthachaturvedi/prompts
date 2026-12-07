@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Claims audit | Siddhartha Chaturvedi</title>
+  <meta name="description" content="Is what we say about ourselves true? Checks each claim in a CV, bio, website or pitch against a public source, then words it by what the source supports, such as employee, contributor, interviewee or team award.">
+  <link rel="canonical" href="https://prompts.sidc.ai/skills/claims-audit.html">
+  <meta property="og:title" content="Claims audit | Siddhartha Chaturvedi">
+  <meta property="og:description" content="Is what we say about ourselves true? Checks each claim in a CV, bio, website or pitch against a public source, then words it by what the source supports, such as employee, contributor, interviewee or team award.">
+  <meta property="og:url" content="https://prompts.sidc.ai/skills/claims-audit.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="prompts.sidc.ai">
+  <meta name="twitter:card" content="summary">
+  <meta name="theme-color" content="#f4f1ea">
+  <link rel="alternate" type="text/markdown" href="claims-audit/SKILL.md" title="This skill as Markdown">
+  
+  <script>try{if(sessionStorage.getItem("prompts-view")==="agents")document.documentElement.dataset.view="agents"}catch(e){}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&amp;family=Space+Grotesk:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/site.css?v=c028c1d47f">
+  <script src="../assets/app.js?v=26292fcace" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="page">
+    <header class="site-header">
+      <div class="header-inner">
+        <span class="brand-wrap">
+          <a class="brand" href="https://sidc.ai/">sidc.ai</a><span class="brand-sep" aria-hidden="true">/</span><a class="brand-page" href="../">prompts</a>
+        </span>
+        <nav class="site-nav" aria-label="Primary">
+          <a href="../#skills">Skills</a>
+          <a href="../#prompts">Prompts</a>
+          <a href="https://github.com/siddharthachaturvedi/prompts" rel="noopener">GitHub</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <div class="human-view">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="../#skills">All skills</a></nav>
+
+      <header class="item-head">
+        <p class="kicker">Skill · Verify</p>
+        <h1>Claims audit</h1>
+        <p class="item-question">Is what we say about ourselves true?</p>
+        <p class="item-meta">SKILL.md only · 864 words</p>
+      </header>
+
+      <div class="actions">
+        <a class="btn btn-primary" href="claims-audit.zip" download>Download .zip</a>
+        <button class="btn" type="button" data-copy="source"><span class="btn-label">Copy SKILL.md</span></button>
+        <a class="btn" href="claims-audit/SKILL.md">Markdown</a>
+        <a class="btn" href="https://github.com/siddharthachaturvedi/prompts/tree/main/skills/claims-audit" rel="noopener">Source</a>
+      </div>
+      <p class="install-note">Unzip it into <code>~/.claude/skills/</code> for every project, or <code>.claude/skills/</code> for one. Any agent that reads SKILL.md can load the folder as is. To install every skill at once, give your agent the line on the <a href="../">main page</a>.</p>
+
+      <article class="article">
+<p>A claim becomes more credible when it is named accurately. "Contributor to the report" beats "author of the report" if contributor is what the record shows. A reader who finds one inflated line discounts every other line.</p>
+<p>This skill checks claims one at a time, then proposes the smallest true wording for each. It changes nothing public until the owner says so.</p>
+<h2 id="three-questions-for-every-claim">Three questions for every claim</h2>
+<p>Judge each on its own evidence. Record all three before proposing any wording.</p>
+<h3 id="source-who-says-so">Source - who says so?</h3>
+<p>Grade the best source you can find.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Grade</th><th>What it is</th><th>How far to trust it</th></tr></thead>
+<tbody>
+<tr><td><strong>Independent</strong></td><td>An institution's own page, report or publication that names the person</td><td>Strong</td></tr>
+<tr><td><strong>Hosted</strong></td><td>A speaker page or event biography. The organizer hosts it, the person often wrote it</td><td>Shows the relationship, not every detail</td></tr>
+<tr><td><strong>Self</strong></td><td>The person's own résumé, profile or site</td><td>Says how they describe it. Not verification</td></tr>
+<tr><td><strong>None</strong></td><td>Nothing public</td><td>Hold, or keep it private</td></tr>
+</tbody>
+</table></div>
+<p>Several résumés that agree are still one source. They descend from the same draft.</p>
+<h3 id="scope-what-exactly-does-the-source-support">Scope - what exactly does the source support?</h3>
+<p>Name the relationship. Each rung is a legitimate experience. None needs to be inflated into the one above it.</p>
+<ul>
+<li><strong>Work:</strong> employed, contracted, founded, co-founded, advised, member of a group.</li>
+<li><strong>Writing:</strong> author, co-author, contributor, acknowledged, interviewed.</li>
+<li><strong>Speaking:</strong> spoke, panelist, listed as speaker, attended.</li>
+<li><strong>Recognition:</strong> won, team award, shortlisted, nominated.</li>
+<li><strong>Study:</strong> degree, course or program, in progress.</li>
+</ul>
+<p>Watch for these traps:</p>
+<ul>
+<li><strong>A team award is not an individual award.</strong></li>
+<li><strong>A program is not a degree.</strong></li>
+<li><strong>A nominee list is not a winner list.</strong></li>
+<li><strong>An acknowledgment is not an author credit.</strong></li>
+<li><strong>Working with an institution is not being employed by it.</strong></li>
+</ul>
+<h3 id="number-whose-is-it-and-as-of-when">Number - whose is it, and as of when?</h3>
+<p>Every number needs a date and a denominator.</p>
+<ul>
+<li><strong>Whose money?</strong> Program funding is not personal revenue or money personally raised.</li>
+<li><strong>Which count?</strong> "Evaluated", "built" and "in production" are three different numbers.</li>
+<li><strong>Which version?</strong> Where versions of a résumé disagree, use only the figure a source supports.</li>
+</ul>
+<h2 id="from-three-answers-to-one-verdict">From three answers to one verdict</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Verdict</th><th>When</th><th>What happens</th></tr></thead>
+<tbody>
+<tr><td><strong>Publish</strong></td><td>Independent or hosted source. Wording matches the scope</td><td>Keep it, and link the source</td></tr>
+<tr><td><strong>Reword</strong></td><td>The experience is real, the wording overstates it</td><td>Propose the smallest true sentence</td></tr>
+<tr><td><strong>Hold</strong></td><td>Plausible, but it needs a fact only the owner has</td><td>Ask. Leave it off until answered</td></tr>
+<tr><td><strong>Drop</strong></td><td>No source, and it adds little</td><td>Remove it. Say what was removed</td></tr>
+</tbody>
+</table></div>
+<h2 id="logos-and-marks">Logos and marks</h2>
+<p>A logo is a claim with no words. It cannot say what the relationship was.</p>
+<ul>
+<li><strong>Marks for employers and schools</strong> are common practice. Use each one unaltered, and record where the file came from.</li>
+<li><strong>Many public bodies restrict their marks.</strong> Health services, governments and United Nations bodies often require permission. Use the name as text, with the role beside it.</li>
+<li><strong>Prefer words wherever the relationship needs explaining.</strong> "Advisory group member" says more than a logo can.</li>
+</ul>
+<h2 id="workflow">Workflow</h2>
+<ol>
+<li><strong>Scope.</strong> Which surface is being audited, and who reads it.</li>
+<li><strong>Inventory.</strong> One row per claim, copied exactly as written. Include numbers, titles, dates and logos.</li>
+<li><strong>Find sources.</strong> Start from links the person supplies. Prefer the page that names the person over a general homepage.</li>
+<li><strong>Grade and classify.</strong> Fill in source, scope and number for each row.</li>
+<li><strong>Reconcile versions.</strong> Where documents disagree, list the variants side by side. Do not average them.</li>
+<li><strong>Propose wording.</strong> One line per claim, with its source link. Use the source's own word for the role. Do not swap in a stronger one. "Program manager" does not become "led".</li>
+<li><strong>Record.</strong> Write a sources file beside the page: each claim, its source, its verdict, and the date checked. It is a working note. It changes nothing public. Update it when the owner answers.</li>
+<li><strong>Ask.</strong> Give the owner the Hold list as short questions, each one answerable in a line.</li>
+<li><strong>Recheck.</strong> Links rot and event pages roll over each year. Date every check.</li>
+</ol>
+<h2 id="privacy">Privacy</h2>
+<p>Searching for a person by name sends that name to outside services. Ask before you do it. Résumés hold phone numbers and addresses. Never copy those into notes, logs or public files.</p>
+<h2 id="report-back">Report back</h2>
+<ul>
+<li>The table: claim, source grade, scope, verdict, proposed wording, link.</li>
+<li>Where the sources file is.</li>
+<li>The Hold list, as questions.</li>
+<li>What you could not check, and why.</li>
+</ul>
+<p>Say plainly that an unverified claim is not a false one. Public search cannot establish private business results.</p>
+<h2 id="what-this-skill-cannot-do">What this skill cannot do</h2>
+<ul>
+<li>It cannot verify what was never made public.</li>
+<li>It is not legal advice on trademarks or endorsements. Check an institution's own rules before using its mark.</li>
+<li>It does not decide what the person wants to be known for. It only keeps what they say accurate.</li>
+</ul>
+
+      </article>
+      <textarea id="source" hidden readonly aria-hidden="true">---
+name: claims-audit
+description: Checks each claim in a CV, bio, website or pitch against a public source, then words it by what the source supports, such as employee, contributor, interviewee or team award. Use when the user asks to verify a bio, add credentials or logos, write an About page, reconcile several versions of a résumé, or decide what is safe to say publicly.
+---
+
+# Claims audit
+
+A claim becomes more credible when it is named accurately. &quot;Contributor to the report&quot; beats &quot;author of the report&quot; if contributor is what the record shows. A reader who finds one inflated line discounts every other line.
+
+This skill checks claims one at a time, then proposes the smallest true wording for each. It changes nothing public until the owner says so.
+
+## Three questions for every claim
+
+Judge each on its own evidence. Record all three before proposing any wording.
+
+### Source - who says so?
+
+Grade the best source you can find.
+
+| Grade | What it is | How far to trust it |
+|---|---|---|
+| **Independent** | An institution&#x27;s own page, report or publication that names the person | Strong |
+| **Hosted** | A speaker page or event biography. The organizer hosts it, the person often wrote it | Shows the relationship, not every detail |
+| **Self** | The person&#x27;s own résumé, profile or site | Says how they describe it. Not verification |
+| **None** | Nothing public | Hold, or keep it private |
+
+Several résumés that agree are still one source. They descend from the same draft.
+
+### Scope - what exactly does the source support?
+
+Name the relationship. Each rung is a legitimate experience. None needs to be inflated into the one above it.
+
+- **Work:** employed, contracted, founded, co-founded, advised, member of a group.
+- **Writing:** author, co-author, contributor, acknowledged, interviewed.
+- **Speaking:** spoke, panelist, listed as speaker, attended.
+- **Recognition:** won, team award, shortlisted, nominated.
+- **Study:** degree, course or program, in progress.
+
+Watch for these traps:
+
+- **A team award is not an individual award.**
+- **A program is not a degree.**
+- **A nominee list is not a winner list.**
+- **An acknowledgment is not an author credit.**
+- **Working with an institution is not being employed by it.**
+
+### Number - whose is it, and as of when?
+
+Every number needs a date and a denominator.
+
+- **Whose money?** Program funding is not personal revenue or money personally raised.
+- **Which count?** &quot;Evaluated&quot;, &quot;built&quot; and &quot;in production&quot; are three different numbers.
+- **Which version?** Where versions of a résumé disagree, use only the figure a source supports.
+
+## From three answers to one verdict
+
+| Verdict | When | What happens |
+|---|---|---|
+| **Publish** | Independent or hosted source. Wording matches the scope | Keep it, and link the source |
+| **Reword** | The experience is real, the wording overstates it | Propose the smallest true sentence |
+| **Hold** | Plausible, but it needs a fact only the owner has | Ask. Leave it off until answered |
+| **Drop** | No source, and it adds little | Remove it. Say what was removed |
+
+## Logos and marks
+
+A logo is a claim with no words. It cannot say what the relationship was.
+
+- **Marks for employers and schools** are common practice. Use each one unaltered, and record where the file came from.
+- **Many public bodies restrict their marks.** Health services, governments and United Nations bodies often require permission. Use the name as text, with the role beside it.
+- **Prefer words wherever the relationship needs explaining.** &quot;Advisory group member&quot; says more than a logo can.
+
+## Workflow
+
+1. **Scope.** Which surface is being audited, and who reads it.
+2. **Inventory.** One row per claim, copied exactly as written. Include numbers, titles, dates and logos.
+3. **Find sources.** Start from links the person supplies. Prefer the page that names the person over a general homepage.
+4. **Grade and classify.** Fill in source, scope and number for each row.
+5. **Reconcile versions.** Where documents disagree, list the variants side by side. Do not average them.
+6. **Propose wording.** One line per claim, with its source link. Use the source&#x27;s own word for the role. Do not swap in a stronger one. &quot;Program manager&quot; does not become &quot;led&quot;.
+7. **Record.** Write a sources file beside the page: each claim, its source, its verdict, and the date checked. It is a working note. It changes nothing public. Update it when the owner answers.
+8. **Ask.** Give the owner the Hold list as short questions, each one answerable in a line.
+9. **Recheck.** Links rot and event pages roll over each year. Date every check.
+
+## Privacy
+
+Searching for a person by name sends that name to outside services. Ask before you do it. Résumés hold phone numbers and addresses. Never copy those into notes, logs or public files.
+
+## Report back
+
+- The table: claim, source grade, scope, verdict, proposed wording, link.
+- Where the sources file is.
+- The Hold list, as questions.
+- What you could not check, and why.
+
+Say plainly that an unverified claim is not a false one. Public search cannot establish private business results.
+
+## What this skill cannot do
+
+- It cannot verify what was never made public.
+- It is not legal advice on trademarks or endorsements. Check an institution&#x27;s own rules before using its mark.
+- It does not decide what the person wants to be known for. It only keeps what they say accurate.
+</textarea>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <p>A free collection by <a href="https://sidc.ai/">Siddhartha Chaturvedi</a>. Free to copy and adapt.</p>
+      <p>For agents: <a href="../llms.txt">llms.txt</a> · <a href="../index.md">index.md</a> · <a href="../index.json">index.json</a> · <a href="https://github.com/siddharthachaturvedi/prompts" rel="noopener">source on GitHub</a></p>
+      <p class="credits">Every page reads two ways, for people and for agents. From <a href="https://parallel.ai/" rel="noopener">parallel.ai</a>, with thanks: the Human / Agents switch.</p>
+    </footer>
+  </div>
+  <div class="view-switch" role="group" aria-label="Read this page as" hidden>
+    <button type="button" data-view="human" aria-pressed="true"><span class="dot" aria-hidden="true"></span>Human</button>
+    <button type="button" data-view="agents" aria-pressed="false"><span class="dot" aria-hidden="true"></span>Agents</button>
+  </div>
+  <p class="visually-hidden" role="status" id="status"></p>
+</body>
+</html>

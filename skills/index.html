@@ -8,8 +8,8 @@
     <link rel="canonical" href="https://prompts.sidc.ai/#skills">
     <script>
         (function () {
-            var hash = location.hash.replace('#', '');
-            location.replace('../#' + (hash.indexOf('skill-') === 0 ? hash : 'skills'));
+            var m = {"skill-megaskill":"skills/megaskill.html","skill-full-context-backbone":"skills/full-context-backbone.html","skill-handoff":"skills/handoff.html","skill-fresh-agent-test":"skills/fresh-agent-test.html","skill-claims-audit":"skills/claims-audit.html","skill-plainspoken":"skills/plainspoken.html","skill-grooming":"skills/grooming.html","skill-backbone-claude-code":"skills/full-context-backbone.html#file-references-claude-code-md","skill-backbone-codex":"skills/full-context-backbone.html#file-references-codex-md","skill-backbone-vibe":"skills/full-context-backbone.html#file-references-vibe-md","skill-grooming-engine":"skills/grooming.html","skill-confluence-distill-archive":"skills/grooming.html#file-references-confluence-md","skill-prompt-library-grooming":"skills/grooming.html#file-references-prompt-library-md"}, h = location.hash.slice(1);
+            location.replace('../' + (Object.prototype.hasOwnProperty.call(m, h) ? m[h] : '#skills'));
         })();
     </script>
     <noscript><meta http-equiv="refresh" content="0; url=../#skills"></noscript>

@@ -3,174 +3,57 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{{ PAGE_TITLE }}</title>
-  <meta name="description" content="{{ PAGE_DESCRIPTION }}">
-  <link rel="canonical" href="{{ PAGE_URL }}">
-  <meta property="og:title" content="{{ PAGE_TITLE }}">
-  <meta property="og:description" content="{{ PAGE_DESCRIPTION }}">
-  <meta property="og:url" content="{{ PAGE_URL }}">
-  <meta property="og:type" content="website">
+  <title>{{ TITLE }}</title>
+  <meta name="description" content="{{ DESCRIPTION }}">
+  <link rel="canonical" href="{{ CANONICAL }}">
+  <meta property="og:title" content="{{ TITLE }}">
+  <meta property="og:description" content="{{ DESCRIPTION }}">
+  <meta property="og:url" content="{{ CANONICAL }}">
+  <meta property="og:type" content="{{ OG_TYPE }}">
   <meta property="og:site_name" content="prompts.sidc.ai">
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="{{ PAGE_TITLE }}">
-  <meta name="twitter:description" content="{{ PAGE_DESCRIPTION }}">
   <meta name="theme-color" content="#f4f1ea">
+  {{ ALTERNATES }}
+  {{ HEAD_SCRIPT }}
+  <script>try{if(sessionStorage.getItem("prompts-view")==="agents")document.documentElement.dataset.view="agents"}catch(e){}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Public+Sans:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="{{ FONTS_URL }}" rel="stylesheet">
   <link rel="stylesheet" href="{{ CSS_URL }}">
-  <script src="{{ MARKED_URL }}" defer></script>
   <script src="{{ JS_URL }}" defer></script>
 </head>
 <body>
-  <header class="site-header">
-    <div class="container header-inner">
-      <span class="brand-wrap">
-        <a class="brand" href="https://sidc.ai/">sidc.ai</a><span class="brand-sep" aria-hidden="true">/</span><a class="brand-page" href="./" id="home-link">prompts</a>
-      </span>
-      <nav class="site-nav" aria-label="Primary">
-        <a href="#skills">Skills</a>
-        <a href="#prompts">Prompts</a>
-        <a href="https://github.com/siddharthachaturvedi/prompts" rel="noopener">GitHub</a>
-      </nav>
-    </div>
-  </header>
-
-  <main id="index-view">
-    <section class="hero container" aria-labelledby="page-title">
-      <p class="kicker">Free collection by Siddhartha Chaturvedi</p>
-      <h1 id="page-title">Skills and prompts<span class="dot">.</span></h1>
-      <p class="hero-lede">For executives, MBA students, startup operators and people who run AI agents. A <strong>skill</strong> is a folder you install once; your agent uses it whenever the job comes up. A <strong>prompt</strong> is text you paste in for one task. Each answers one question.</p>
-      <div class="doors">
-        <a class="door" href="#skills">
-          <span class="door-kicker">{{ SKILLS_KICKER }}</span>
-          <span class="door-name">Skills</span>
-          <span class="door-line">Install once. Your agent reaches for them on its own.</span>
-        </a>
-        <a class="door" href="#prompts">
-          <span class="door-kicker">{{ PROMPTS_KICKER }}</span>
-          <span class="door-name">Prompts</span>
-          <span class="door-line">Paste in for one task. Each answers one question.</span>
-        </a>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="page">
+    <header class="site-header">
+      <div class="header-inner">
+        <span class="brand-wrap">
+          <a class="brand" href="https://sidc.ai/">sidc.ai</a><span class="brand-sep" aria-hidden="true">/</span><a class="brand-page" href="{{ HOME }}">prompts</a>
+        </span>
+        <nav class="site-nav" aria-label="Primary">
+          <a href="{{ HOME }}#skills">Skills</a>
+          <a href="{{ HOME }}#prompts">Prompts</a>
+          <a href="https://github.com/siddharthachaturvedi/prompts" rel="noopener">GitHub</a>
+        </nav>
       </div>
-      <div class="install-panel">
-        <div>
-          <p class="kicker" id="install-label">For agents: install every skill with one line</p>
-          <code id="install-line">{{ INSTALL_LINE }}</code>
-        </div>
-        <button class="btn btn-light" type="button" data-copy="install" aria-describedby="install-label"><span class="btn-label">Copy</span></button>
+    </header>
+
+    <main id="main">
+      <div class="human-view">
+{{ MAIN }}
       </div>
-    </section>
+    </main>
 
-    <div class="container toolbar-wrap">
-      <div class="toolbar" role="search" aria-label="Search and filters">
-        <div class="search">
-          <label class="visually-hidden" for="q">Search skills and prompts</label>
-          <input id="q" name="q" type="search" placeholder="Search questions, titles, tags" autocomplete="off">
-        </div>
-        <div class="filter">
-          <label for="group-filter">Group or move</label>
-          <select id="group-filter" name="group">{{ FILTER_OPTIONS }}</select>
-        </div>
-        <div class="filter">
-          <span class="filter-label" id="level-label">Level (prompts only)</span>
-          <div class="chips" role="group" aria-labelledby="level-label" id="level-chips">
-            {{ LEVEL_CHIPS }}
-          </div>
-        </div>
-        <p class="count" role="status" id="count">{{ TOTAL }} of {{ TOTAL }} shown</p>
-      </div>
-
-      <div class="empty-state" id="empty-state" hidden>
-        <p class="empty-title">Nothing matches.</p>
-        <p class="empty-line">Try another word, or clear the search and the filters.</p>
-        <button class="btn" type="button" id="clear-filters">Clear search and filters</button>
-      </div>
-    </div>
-
-    <section id="skills" class="section container" aria-labelledby="skills-heading">
-      <div class="section-head">
-        <h2 id="skills-heading">Skills</h2>
-        <p class="section-sub">{{ SKILLS_SUB }}</p>
-      </div>
-
-      {{ SKILL_GROUPS_HTML }}
-    </section>
-
-    <section id="prompts" class="section container" aria-labelledby="prompts-heading">
-      <div class="section-head">
-        <h2 id="prompts-heading">Prompts</h2>
-        <p class="section-sub">{{ PROMPTS_SUB }}</p>
-      </div>
-
-      {{ MOVES_HTML }}
-    </section>
-  </main>
-
-  <main id="detail-view" class="container detail-view" hidden>
-    <nav class="crumbs" aria-label="Breadcrumb">
-      <a href="#" id="back-link">Back to all</a>
-    </nav>
-
-    <div class="pager">
-      <a class="pager-link" id="prev-link" href="#">
-        <span class="pager-label">Previous</span>
-        <span class="pager-title"></span>
-      </a>
-      <a class="pager-link pager-next" id="next-link" href="#">
-        <span class="pager-label">Next</span>
-        <span class="pager-title"></span>
-      </a>
-    </div>
-
-    <div class="detail">
-      <article class="article">
-        <p class="kicker" id="d-kicker"></p>
-        <h1 id="d-title" tabindex="-1"></h1>
-        <p class="lede" id="d-question"></p>
-        <p class="meta-row" id="d-meta"></p>
-        <ul class="tag-list" id="d-tags" aria-label="Tags" hidden></ul>
-
-        <div class="install-box" id="d-install" hidden>
-          <p class="kicker">Install</p>
-          <p><a id="d-install-zip" href="#" download>Download the .zip</a> and unzip it into <code>~/.claude/skills/</code> for every project or <code>.claude/skills/</code> for one, or into the skills folder of any agent that reads the SKILL.md format. Copy gives <code>SKILL.md</code> alone.</p>
-        </div>
-
-        <div class="actions" id="d-actions">
-          <button class="btn btn-primary" type="button" id="act-copy"><span class="btn-label">Copy</span></button>
-          <button class="btn" type="button" id="act-edit" aria-pressed="false" aria-controls="d-editor"><span class="btn-label">Edit before copying</span></button>
-          <button class="btn" type="button" id="act-reset" hidden><span class="btn-label">Reset</span></button>
-          <a class="btn" id="act-chatgpt" href="#" target="_blank" rel="noopener"><span class="btn-label">Open in ChatGPT</span></a>
-          <a class="btn" id="act-claude" href="#" target="_blank" rel="noopener"><span class="btn-label">Open in Claude</span></a>
-          <a class="btn" id="act-gemini" href="#" target="_blank" rel="noopener"><span class="btn-label">Open in Gemini</span></a>
-          <a class="btn" id="act-download" href="#" download><span class="btn-label">Download .zip</span></a>
-          <button class="btn" type="button" id="act-link"><span class="btn-label">Copy link</span></button>
-          <a class="btn" id="act-source" href="#" rel="noopener"><span class="btn-label">Source</span></a>
-        </div>
-
-        <div id="d-editor" hidden>
-          <label class="visually-hidden" for="editor">Edit the prompt before you copy it</label>
-          <textarea class="editor" id="editor" spellcheck="false"></textarea>
-        </div>
-
-        <div id="d-body"></div>
-        <div id="d-files" hidden></div>
-      </article>
-
-      <aside class="toc" id="d-toc" aria-label="On this page">
-        <p class="kicker">On this page</p>
-        <ol></ol>
-      </aside>
-    </div>
-  </main>
-
-  <footer class="site-footer">
-    <div class="container footer-inner">
+    <footer class="site-footer">
       <p>A free collection by <a href="https://sidc.ai/">Siddhartha Chaturvedi</a>. Free to copy and adapt.</p>
-      <p><a href="https://github.com/siddharthachaturvedi/prompts" rel="noopener">Source on GitHub</a></p>
-    </div>
-  </footer>
-
-  <script id="page-data" type="application/json">{{ PAGE_DATA }}</script>
+      <p>For agents: <a href="{{ HOME }}llms.txt">llms.txt</a> · <a href="{{ HOME }}index.md">index.md</a> · <a href="{{ HOME }}index.json">index.json</a> · <a href="https://github.com/siddharthachaturvedi/prompts" rel="noopener">source on GitHub</a></p>
+      <p class="credits">Every page reads two ways, for people and for agents. From <a href="https://parallel.ai/" rel="noopener">parallel.ai</a>, with thanks: the Human / Agents switch.</p>
+    </footer>
+  </div>
+  <div class="view-switch" role="group" aria-label="Read this page as" hidden>
+    <button type="button" data-view="human" aria-pressed="true"><span class="dot" aria-hidden="true"></span>Human</button>
+    <button type="button" data-view="agents" aria-pressed="false"><span class="dot" aria-hidden="true"></span>Agents</button>
+  </div>
+  <p class="visually-hidden" role="status" id="status"></p>
 </body>
 </html>

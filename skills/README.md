@@ -4,10 +4,11 @@ Skills are longer, tool-using workflows. A prompt tells a model how to think abo
 
 They live here, apart from the prompt library. The site build picks up every `skills/<name>/SKILL.md` and lists it in the Skills section of [prompts.sidc.ai](https://prompts.sidc.ai/#skills).
 
-Every skill is complete on its own: one folder, a `SKILL.md`, and any reference files it reads. None needs another skill installed beside it. Each one answers one question, no two answer the same one, and each sits in exactly one of three groups. `build.py` holds the groups and stops the build if a skill is missing from them, sits in two, or repeats a question.
+Every skill is complete on its own: one folder, a `SKILL.md`, and any reference files it reads. None needs another skill installed beside it. Each one answers one question, no two answer the same one, and each sits in exactly one of four groups. `build.py` holds the groups and stops the build if a skill is missing from them, sits in two, or repeats a question.
 
 | Group | Skill | The question it answers | Needs | Files |
 |---|---|---|---|---|
+| All in one | [megaskill](megaskill/SKILL.md) | How do I get my whole agent system working in one pass? Runs the six below in order, plus RTK to cut tokens on shell output and verification and validation loops, and proves each phase before the next. | Nothing. RTK is installed only with a yes | `SKILL.md`, guides to RTK and to the loops in `references/`, and a copy of each of the six in `parts/`, refreshed by every build |
 | Coordinate | [full-context-backbone](full-context-backbone/SKILL.md) | What does every agent need to know before it starts? Six layers of standing context, from whose word counts to how work moves. | Nothing. A tool for file leases between agents helps | `SKILL.md`, plus a card each for Claude Code, Codex and Mistral Vibe in `references/` |
 | Coordinate | [handoff](handoff/SKILL.md) | What has to travel with work when it changes hands? A brief going out, a report coming back. | Nothing | `SKILL.md` |
 | Verify | [fresh-agent-test](fresh-agent-test/SKILL.md) | Does this instruction work for someone who was not there? Give it to a fresh agent, fix it where the agent stumbles. | A way to start a clean agent session | `SKILL.md` |
@@ -39,6 +40,7 @@ Each skill is a folder with a `SKILL.md`. The frontmatter `description` says whe
 
 ## Status
 
+- `megaskill` was written in December 2026 from the six skills, the RTK project page (read 6 December 2026) and the verification practice these skills record. It has not been run end to end by a fresh agent yet.
 - `full-context-backbone`, `handoff`, `fresh-agent-test` and `claims-audit` are written from working practice: a three-agent workspace, a handoff that carried a project between tools, repeated fresh-agent runs on this site's own install guide, and a sourced review of one career record.
 - `handoff`: the brief was run three times by a fresh agent and tightened where it stumbled. The receiving half was run five times. With the skill loaded, the agent wrote the four-part report and carried the limits forward. The skill loaded in one run of five when the user only said "pick up the work in the brief", so the brief template now carries the receiving rules in its opening lines. With those lines alone, the agent checked the state, reported the mismatch first and named what it had not verified. It still left out where the work is.
 - The three backbone cards in `full-context-backbone/references/` come from cards each agent wrote about itself in a working three-agent workspace, checked against its own help output in November 2026. Each names the version it was verified on. They will drift as the tools change. The Claude Code card was run once by a fresh agent, which wrote its own card, left the global instruction file alone and listed what it had not verified. Codex and Vibe each checked their own card once, against their own help output, and their corrections are in. Neither has been brought into a new workspace by a fresh run.

@@ -10,6 +10,8 @@ Each skill is a folder named after the skill, holding one Markdown file named `S
 
 Every skill is complete on its own. None needs another installed beside it. You can also fetch any skill as one zip of its whole folder: {{ SKILLS_URL }}<name>.zip
 
+`megaskill` runs the other six in one pass, and carries a copy of each in its `parts/` folder. In each copy the skill's `SKILL.md` is saved as `README.md`, so it does not load as a second skill. Install it with the others, or alone if the person wants only the one-pass version.
+
 ## If an earlier version is installed
 
 Until December 2026 some of these skills came as separate folders. Each now lives inside a skill above:
@@ -36,6 +38,10 @@ If any of these folders is in the person's skills location, it is from the earli
 ## Adapt: ask, then tailor
 
 First ask which of the skills the person expects to use. Tailor only those.
+
+### megaskill
+
+Nothing to tailor now. It asks its own questions when it runs, and shows its plan before it changes anything. Do not edit its `parts/`: the next install replaces them. Local settings go in the standalone skills, and megaskill reads those copies first.
 
 ### handoff, fresh-agent-test, claims-audit, plainspoken
 

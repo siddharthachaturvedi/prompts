@@ -34,17 +34,20 @@ MOVES = {
     "Decision Quality & Executive Synthesis": ("Decide", "Stress test the call, then make it"),
 }
 
-# ── Skills: three groups. Every skill sits in exactly one and answers one question. ──
+# ── Skills: four groups. Every skill sits in exactly one and answers one question. ──
+# The first group holds the megaskill, which runs the skills of the other three in one pass.
 # This is site metadata, kept here so each SKILL.md keeps only the standard frontmatter.
 # check_skills() stops the build if a skill folder is missing from this table, or the
 # table names a skill that has no folder.
 SKILL_GROUPS = [
+    ("All in one", "Run every skill below in one pass"),
     ("Coordinate", "Give every agent the context, and move work between them"),
     ("Verify", "Test instructions and claims before anyone relies on them"),
     ("Refine", "Make the writing plain and the collection lean"),
 ]
 
 SKILL_INDEX = {
+    "megaskill": ("All in one", 1, "How do I get my whole agent system working in one pass?"),
     "full-context-backbone": ("Coordinate", 1, "What does every agent need to know before it starts?"),
     "handoff": ("Coordinate", 2, "What has to travel with work when it changes hands?"),
     "fresh-agent-test": ("Verify", 1, "Does this instruction work for someone who was not there?"),
@@ -161,26 +164,6 @@ def parse_frontmatter(source):
     return fields, parts[2].strip()
 
 
-def site_links(markdown, slug, path):
-    """Point a skill file's relative links at the site root, where the page shows it.
-
-    `path` is the file's place inside the skill, so a link from references/a.md to b.md
-    becomes skills/<slug>/references/b.md. Links that leave the skill are left alone."""
-    base = posixpath.dirname(path)
-
-    def fix(match):
-        target = match.group(1)
-        if re.match(r"^(https?:|mailto:|#|/)", target):
-            return match.group(0)
-        file_part, _, anchor = target.partition("#")
-        resolved = posixpath.normpath(posixpath.join(base, file_part))
-        if resolved.startswith(".."):
-            return match.group(0)
-        return f"]({SKILLS_DIR}/{slug}/{resolved}{'#' + anchor if anchor else ''})"
-
-    return re.sub(r"\]\(([^)\s]+)\)", fix, markdown)
-
-
 def local_links(markdown):
     """Relative link targets in a Markdown text: the files a skill points its reader at."""
     targets = re.findall(r"\]\(([^)\s]+)\)", markdown)
@@ -188,6 +171,51 @@ def local_links(markdown):
 
 
 # ═══════════════════════════ Skills ═══════════════════════════
+
+# The megaskill runs every other skill in one pass. It carries a copy of each in
+# skills/megaskill/parts/<name>/, so it is complete on its own and never falls behind.
+MEGASKILL = "megaskill"
+MEGASKILL_PARTS = ["full-context-backbone", "handoff", "fresh-agent-test", "claims-audit", "plainspoken", "grooming"]
+
+
+def sync_megaskill(base_dir):
+    """Copy the latest of each part into skills/megaskill/parts/. Each SKILL.md is saved as
+    README.md, so no agent loads a copy as a second skill. Files that no part has any more are
+    reported, never deleted."""
+    parts_dir = os.path.join(base_dir, SKILLS_DIR, MEGASKILL, "parts")
+    wanted = {}
+    for name in MEGASKILL_PARTS:
+        source = os.path.join(base_dir, SKILLS_DIR, name)
+        assert os.path.isfile(os.path.join(source, "SKILL.md")), f"megaskill part {name} has no SKILL.md"
+        for root, _, names in os.walk(source):
+            for filename in names:
+                if filename.startswith("."):
+                    continue
+                rel = os.path.relpath(os.path.join(root, filename), source).replace(os.sep, "/")
+                with open(os.path.join(root, filename), "rb") as f:
+                    wanted[f"{name}/{'README.md' if rel == 'SKILL.md' else rel}"] = f.read()
+    present = set()
+    for root, _, names in os.walk(parts_dir):
+        for filename in names:
+            if not filename.startswith("."):
+                present.add(os.path.relpath(os.path.join(root, filename), parts_dir).replace(os.sep, "/"))
+    extra = sorted(present - set(wanted))
+    if extra:
+        raise SystemExit("skills/megaskill/parts/ holds files no skill has any more. Move them out, then build again:\n  "
+                         + "\n  ".join(extra))
+    changed = 0
+    for rel, data in sorted(wanted.items()):
+        path = os.path.join(parts_dir, rel)
+        if os.path.isfile(path):
+            with open(path, "rb") as f:
+                if f.read() == data:
+                    continue
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "wb") as f:
+            f.write(data)
+        changed += 1
+    print(f"Synced megaskill parts ({len(wanted)} files, {changed} updated)")
+
 
 def load_skills(base_dir):
     """Read every skills/<name>/ folder into a site record: SKILL.md plus every file beside it."""
@@ -223,13 +251,6 @@ def load_skills(base_dir):
                 files.append(record)
         files.sort(key=lambda r: r["path"])
 
-        # On the page a skill is shown from the site root, so links to its own files need the folder.
-        # The zip is built from the files on disk, so this changes only what the page shows.
-        content = site_links(body, slug, "SKILL.md")
-        for record in files:
-            if record["path"].endswith(".md"):
-                record["content"] = site_links(record["content"], slug, record["path"])
-
         group, step, question = SKILL_INDEX.get(slug, ("", 0, ""))
         words = word_count(body) + sum(word_count(r["content"]) for r in files if r["path"].endswith(".md"))
         skills.append({
@@ -250,7 +271,7 @@ def load_skills(base_dir):
             "words": words,
             "description": fields.get("description", ""),
             "files": files,
-            "content": content,
+            "content": body,
             "source": source,
         })
 
@@ -368,9 +389,11 @@ def write_install_guide(base_dir, skills):
     print("Wrote skills/install.md")
 
 
-def write_skills_forward(base_dir):
-    """skills/index.html used to be its own page. It now forwards to the Skills section,
-    keeping a link to one skill pointed at that skill. The main page resolves old skill names."""
+def write_skills_forward(base_dir, links):
+    """skills/index.html used to be its own page. It now forwards an old link to the skill's
+    page (an old skill name to the file that holds its text now), and anything else to the
+    Skills section."""
+    skill_links = {k: v for k, v in links.items() if k.startswith("skill-")}
     page = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -381,8 +404,8 @@ def write_skills_forward(base_dir):
     <link rel="canonical" href="{SITE_URL}/#skills">
     <script>
         (function () {{
-            var hash = location.hash.replace('#', '');
-            location.replace('../#' + (hash.indexOf('skill-') === 0 ? hash : 'skills'));
+            var m = {json.dumps(skill_links, separators=(",", ":"))}, h = location.hash.slice(1);
+            location.replace('../' + (Object.prototype.hasOwnProperty.call(m, h) ? m[h] : '#skills'));
         }})();
     </script>
     <noscript><meta http-equiv="refresh" content="0; url=../#skills"></noscript>
@@ -394,13 +417,16 @@ def write_skills_forward(base_dir):
 """
     with open(os.path.join(base_dir, SKILLS_DIR, "index.html"), 'w', encoding='utf-8') as f:
         f.write(page)
-    print("Wrote skills/index.html (forwards to /#skills)")
+    print("Wrote skills/index.html (forwards old links)")
 
 
 def write_redirects(base_dir):
     """Netlify _redirects: an old raw link to a skill that was folded into another goes to the
     file its text lives in now. Anything else under the old folder goes to the new skill."""
-    lines = ["# Generated by build.py. Skills folded into another skill send old links to where their text lives now."]
+    lines = ["# Generated by build.py.",
+             "# The Markdown form of the main page, at a short address.",
+             "/ai  /index.md  301",
+             "# Skills folded into another skill send old links to where their text lives now."]
     for old, (slug, path) in SKILL_FOLDS.items():
         lines.append(f"/{SKILLS_DIR}/{old}/SKILL.md  /{SKILLS_DIR}/{slug}/{path}  301")
         lines.append(f"/{SKILLS_DIR}/{old}/*  /{SKILLS_DIR}/{slug}/SKILL.md  301")
@@ -422,7 +448,7 @@ def load_prompts(base_dir):
     prompts = []
     # Sorted so the generated file is identical from one machine to the next.
     for filename in sorted(os.listdir(base_dir)):
-        if not filename.endswith(".md") or filename == "README.md":
+        if not filename.endswith(".md") or filename in ("README.md", "index.md"):
             continue
         with open(os.path.join(base_dir, filename), 'r', encoding='utf-8') as f:
             fields, content = parse_frontmatter(f.read())
@@ -481,29 +507,268 @@ def check_mece(prompts):
         raise SystemExit("MECE check failed:\n  " + "\n  ".join(problems))
 
 
-# ═══════════════════════════ Page ═══════════════════════════
-# The index is written out in full here, so it reads without JavaScript. assets/app.js
-# filters it and opens one item at a time from the data block at the end of the page.
+# ═══════════════════════════ Markdown ═══════════════════════════
+# The pages are written out as HTML here, so they read without JavaScript and an agent
+# reads the same text a person does. This covers the Markdown the collection uses:
+# headings, paragraphs, lists (nested), tables, fenced code, quotes, rules, links, bare
+# URLs, code spans, bold and italic. Raw HTML is shown as text, never passed through.
+
+LIST_RE = re.compile(r"^( *)([-*+]|\d{1,9}[.)]) +(\S.*)$")
+FENCE_RE = re.compile(r"^( *)(`{3,}|~{3,})\s*([\w+-]*)")
+HEADING_RE = re.compile(r"^ {0,3}(#{1,6})\s+(.*?)(?:\s+#+)?\s*$")
+RULE_RE = re.compile(r"^ {0,3}([-*_])(?:\s*\1){2,}\s*$")
+TABLE_SEP_RE = re.compile(r"^\s*\|?\s*:?-+:?\s*(?:\|\s*:?-+:?\s*)*\|?\s*$")
+QUOTE_RE = re.compile(r"^ {0,3}>")
+
+
+class Markdown:
+    """Render one Markdown text. `link` maps each link target to its address on the site,
+    `shift` moves headings down (a file shown inside a page starts below the page's own
+    headings), and `ids` holds the ids already used on the page."""
+
+    def __init__(self, link=None, shift=0, ids=None):
+        self.link = link or (lambda url: url)
+        self.shift = shift
+        self.ids = ids if ids is not None else set()
+
+    def render(self, text):
+        lines = text.replace("\r\n", "\n").expandtabs(4).split("\n")
+        return "\n".join(self.blocks(lines, tight=False))
+
+    # ── blocks ──
+
+    def is_table(self, lines, i):
+        return ("|" in lines[i] and i + 1 < len(lines) and "-" in lines[i + 1]
+                and bool(TABLE_SEP_RE.match(lines[i + 1])))
+
+    def interrupts(self, lines, i):
+        """Can this line end a paragraph without a blank line before it?"""
+        line = lines[i]
+        item = LIST_RE.match(line)
+        return bool(HEADING_RE.match(line) or FENCE_RE.match(line) or RULE_RE.match(line)
+                    or QUOTE_RE.match(line) or self.is_table(lines, i)
+                    or (item and (not item.group(2)[0].isdigit() or item.group(2)[:-1] == "1")))
+
+    def blocks(self, lines, tight):
+        out, i, n = [], 0, len(lines)
+        while i < n:
+            line = lines[i]
+            if not line.strip():
+                i += 1
+                continue
+            fence = FENCE_RE.match(line)
+            if fence:
+                indent, mark, lang = len(fence.group(1)), fence.group(2), fence.group(3)
+                code = []
+                i += 1
+                while i < n and not lines[i].strip().startswith(mark):
+                    code.append(lines[i][indent:] if not lines[i][:indent].strip() else lines[i].lstrip())
+                    i += 1
+                i += 1
+                lang_attr = f' class="language-{esc(lang)}"' if lang else ""
+                out.append(f"<pre><code{lang_attr}>{html.escape(chr(10).join(code), quote=False)}</code></pre>")
+                continue
+            heading = HEADING_RE.match(line)
+            if heading:
+                level = min(6, len(heading.group(1)) + self.shift)
+                inner = self.inline(heading.group(2))
+                hid = self.unique_id(html.unescape(re.sub(r"<[^>]+>", "", inner)))
+                out.append(f'<h{level} id="{hid}">{inner}</h{level}>')
+                i += 1
+                continue
+            if self.is_table(lines, i):
+                i = self.table(lines, i, out)
+                continue
+            if RULE_RE.match(line):
+                out.append("<hr>")
+                i += 1
+                continue
+            if QUOTE_RE.match(line):
+                quote = []
+                while i < n and lines[i].strip() and (QUOTE_RE.match(lines[i]) or not self.interrupts(lines, i)):
+                    quote.append(re.sub(r"^ {0,3}> ?", "", lines[i]))
+                    i += 1
+                out.append("<blockquote>\n" + "\n".join(self.blocks(quote, tight=False)) + "\n</blockquote>")
+                continue
+            if LIST_RE.match(line):
+                i = self.list_block(lines, i, out)
+                continue
+            para = [line.strip()]
+            i += 1
+            while i < n and lines[i].strip() and not self.interrupts(lines, i):
+                para.append(lines[i].strip())
+                i += 1
+            text = self.inline("\n".join(para))
+            out.append(text if tight else f"<p>{text}</p>")
+        return out
+
+    def list_block(self, lines, i, out):
+        n = len(lines)
+        first = LIST_RE.match(lines[i])
+        base = len(first.group(1))
+        ordered = first.group(2)[0].isdigit()
+        start = int(first.group(2)[:-1]) if ordered else 1
+        items, loose = [], False
+        while True:
+            item = LIST_RE.match(lines[i])
+            content_indent = item.start(3)
+            body = [item.group(3)]
+            i += 1
+            blank = False
+            while i < n:
+                line = lines[i]
+                if not line.strip():
+                    blank = True
+                    body.append("")
+                    i += 1
+                    continue
+                indent = len(line) - len(line.lstrip(" "))
+                marker = LIST_RE.match(line)
+                if indent >= content_indent or (marker and indent > base):
+                    if blank and not marker:
+                        loose = True
+                    body.append(line[min(indent, content_indent):])
+                    blank = False
+                    i += 1
+                    continue
+                if blank or marker or self.interrupts(lines, i):
+                    break
+                body.append(line.strip())  # a lazy continuation line
+                i += 1
+            while body and not body[-1].strip():
+                body.pop()
+            items.append(body)
+            if i < n:
+                sibling = LIST_RE.match(lines[i])
+                if (sibling and len(sibling.group(1)) <= base + 3 and len(sibling.group(1)) < content_indent
+                        and sibling.group(2)[0].isdigit() == ordered):
+                    loose = loose or blank
+                    continue
+            break
+        tag = "ol" if ordered else "ul"
+        start_attr = f' start="{start}"' if ordered and start != 1 else ""
+        rendered = ["<li>" + "\n".join(self.blocks(body, tight=not loose)) + "</li>" for body in items]
+        out.append(f"<{tag}{start_attr}>\n" + "\n".join(rendered) + f"\n</{tag}>")
+        return i
+
+    def cells(self, row):
+        row = row.strip()
+        if row.startswith("|"):
+            row = row[1:]
+        if row.endswith("|") and not row.endswith("\\|"):
+            row = row[:-1]
+        return [cell.strip().replace("\\|", "|") for cell in re.split(r"(?<!\\)\|", row)]
+
+    def table(self, lines, i, out):
+        head = self.cells(lines[i])
+        aligns = []
+        for spec in self.cells(lines[i + 1]):
+            if spec.startswith(":") and spec.endswith(":"):
+                aligns.append(' style="text-align:center"')
+            elif spec.endswith(":"):
+                aligns.append(' style="text-align:right"')
+            else:
+                aligns.append("")
+        aligns += [""] * (len(head) - len(aligns))
+        i += 2
+        rows = []
+        while i < len(lines) and lines[i].strip() and "|" in lines[i]:
+            cells = self.cells(lines[i])
+            rows.append((cells + [""] * len(head))[:len(head)])
+            i += 1
+        thead = "".join(f"<th{a}>{self.inline(c)}</th>" for c, a in zip(head, aligns))
+        tbody = "\n".join("<tr>" + "".join(f"<td{a}>{self.inline(c)}</td>" for c, a in zip(r, aligns)) + "</tr>"
+                          for r in rows)
+        out.append(f'<div class="table-wrap"><table>\n<thead><tr>{thead}</tr></thead>\n<tbody>\n{tbody}\n</tbody>\n</table></div>')
+        return i
+
+    def unique_id(self, text):
+        base = re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-") or "section"
+        hid, k = base, 2
+        while hid in self.ids:
+            hid, k = f"{base}-{k}", k + 1
+        self.ids.add(hid)
+        return hid
+
+    # ── inline ──
+
+    def inline(self, text):
+        kept = []
+
+        def keep(markup):
+            kept.append(markup)
+            return f"\x00{len(kept) - 1}\x00"
+
+        def code(match):
+            body = match.group(2).replace("\n", " ")
+            if len(body) > 2 and body[0] == body[-1] == " " and body.strip():
+                body = body[1:-1]
+            return keep(f"<code>{html.escape(body, quote=False)}</code>")
+
+        def link(match):
+            href = self.link(match.group(2))
+            rel = ' rel="noopener"' if href.startswith("http") else ""
+            label = self.emphasis(html.escape(match.group(1), quote=False))
+            return keep(f'<a href="{esc(href)}"{rel}>{label}</a>')
+
+        def bare(match):
+            url, trail = match.group(0), ""
+            while url and url[-1] in ".,;:!?'\")":
+                if url[-1] == ")" and url.count("(") >= url.count(")"):
+                    break
+                url, trail = url[:-1], url[-1] + trail
+            return keep(f'<a href="{esc(url)}" rel="noopener">{html.escape(url, quote=False)}</a>') + trail
+
+        text = re.sub(r"(`+)(.+?)(?<!`)\1(?!`)", code, text, flags=re.S)
+        text = re.sub(r"\\([!-/:-@\[-`{-~])", lambda m: keep(html.escape(m.group(1))), text)
+        text = re.sub(r"\[([^\]]+)\]\(<?([^)\s>]+)>?(?:\s+\"[^\"]*\")?\)", link, text)
+        text = re.sub(r"(?<![\w\"'(=/])https?://[^\s<>\x00]+", bare, text)
+        text = self.emphasis(html.escape(text, quote=False))
+        while "\x00" in text:
+            text = re.sub(r"\x00(\d+)\x00", lambda m: kept[int(m.group(1))], text)
+        return text
+
+    @staticmethod
+    def emphasis(text):
+        text = re.sub(r"\*\*(?=\S)(.+?)(?<=\S)\*\*", r"<strong>\1</strong>", text, flags=re.S)
+        text = re.sub(r"(?<![*\w])\*(?=[^\s*])(.+?)(?<=[^\s*])\*(?![*\w])", r"<em>\1</em>", text, flags=re.S)
+        text = re.sub(r"(?<![\w\\])_(?=[^\s_])(.+?)(?<=[^\s_])_(?!\w)", r"<em>\1</em>", text, flags=re.S)
+        return text
+
+
+# ═══════════════════════════ Pages ═══════════════════════════
+# One page for people at /, one page per item beside its Markdown file, and the same
+# collection for agents at /llms.txt, /index.md and /index.json. Design by Vibe (Mistral),
+# December 2026: one paper surface, hairline rules, one accent. assets/app.js only adds
+# Copy and opens a skill's file when a link points at it.
 
 ASSETS_DIR = "assets"
-MARKED_URL = "https://cdn.jsdelivr.net/npm/marked@18.4.0/lib/marked.umd.js"
-LEVELS = ["Beginner", "Intermediate", "Advanced"]
-MODE_BADGES = {"interview": ("Interview", "badge-interview"), "agent": ("Agent", "badge-agent")}
+FONTS_URL = ("https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500"
+             "&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400"
+             "&family=Space+Grotesk:wght@500;600&display=swap")
+PAGE_TITLE = "Skills and prompts | Siddhartha Chaturvedi"
+MODE_LABELS = {"interview": "Interview", "agent": "Agent"}
+# Each opens the chat with the text filled in where the chat reads it from the address
+# (ChatGPT, Claude, Mistral). app.js copies the text first, so it is there to paste where not.
+CHATS = [("ChatGPT", "https://chatgpt.com/?q="), ("Claude", "https://claude.ai/new?q="),
+         ("Mistral", "https://chat.mistral.ai/chat?q="), ("Gemini", "https://gemini.google.com/app?q=")]
+RESERVED_IDS = {"main", "skills", "prompts", "skills-heading", "prompts-heading", "page-title", "install-label",
+                "install-line", "source", "status", "files"}
 
 
 def esc(text):
     return html.escape(text or "", quote=True)
 
 
-def hash_of(item):
-    """The address of one item on the page: #skill-<name> for a skill, #<file name> for a prompt."""
-    return item["filename"][:-3]
-
-
 def heading_title(item):
     """The item's own '# Title' line if it has one, else a title made from the file name."""
     match = re.search(r"^#\s+(.+)$", item["content"], re.MULTILINE)
     return match.group(1).strip() if match else re.sub(r"^\d+\s*-\s*", "", item["title"])
+
+
+def without_title(markdown):
+    """The page shows the title above the text, so the text's own '# Title' line goes."""
+    return re.sub(r"^\s*#\s+[^\n]*\n+", "", markdown, count=1)
 
 
 def prompt_number(item):
@@ -520,104 +785,394 @@ def files_line(skill):
     return "SKILL.md only" if not count else f"SKILL.md + {plural(count, 'file')}"
 
 
-def skill_card(s):
-    return f"""<article class="card" data-id="{esc(hash_of(s))}" data-kind="skill" data-group="{esc(s['category'])}">
-            <h4 class="card-question"><a href="#{esc(hash_of(s))}">{esc(s['question'])}</a></h4>
-            <p class="card-name">{esc(s['title'])}</p>
-            <p class="card-what">{esc(first_sentence(s['description']))}</p>
-            <div class="card-foot">
-              <p class="card-meta">{files_line(s)} · {s['words']:,} words</p>
-              <a class="btn btn-small" href="{esc(s['zip'])}" download aria-label="Download {esc(s['slug'])}.zip">Download .zip</a>
+def stem(prompt):
+    return prompt["filename"][:-3]
+
+
+def prompt_page(prompt):
+    return f"{stem(prompt)}.html"
+
+
+def skill_page(skill):
+    return f"{SKILLS_DIR}/{skill['slug']}.html"
+
+
+def file_anchor(path):
+    return "file-" + re.sub(r"[^a-z0-9]+", "-", path.lower()).strip("-")
+
+
+def asset_url(base_dir, name, root):
+    """<root>assets/<name>?v=<content hash>, so a changed file is never served from an old cache."""
+    with open(os.path.join(base_dir, ASSETS_DIR, name), "rb") as f:
+        digest = hashlib.sha256(f.read()).hexdigest()[:10]
+    return f"{root}{ASSETS_DIR}/{name}?v={digest}"
+
+
+def old_links(skills, prompts):
+    """The addresses the one-page site used (#name), mapped to the page that holds each item now."""
+    links = {stem(p): prompt_page(p) for p in prompts}
+    links.update({f"skill-{s['slug']}": skill_page(s) for s in skills})
+    for old, (slug, path) in SKILL_FOLDS.items():
+        links[f"skill-{old}"] = f"{SKILLS_DIR}/{slug}.html" + ("" if path == "SKILL.md" else f"#{file_anchor(path)}")
+    return links
+
+
+def prompt_link(prompts):
+    """A prompt that links to another prompt's Markdown file links to its page instead."""
+    stems = {stem(p) for p in prompts}
+
+    def resolve(url):
+        if re.match(r"^(https?:|mailto:|#|/)", url):
+            return url
+        target, _, anchor = url.partition("#")
+        if target.endswith(".md") and target[:-3] in stems:
+            return f"{target[:-3]}.html" + (f"#{anchor}" if anchor else "")
+        return url
+    return resolve
+
+
+def skill_link(skill, from_path):
+    """A link inside a skill to one of its own files opens that file on the skill's page."""
+    base = posixpath.dirname(from_path)
+    paths = {r["path"] for r in skill["files"]}
+
+    def resolve(url):
+        if re.match(r"^(https?:|mailto:|#|/)", url):
+            return url
+        target, _, anchor = url.partition("#")
+        path = posixpath.normpath(posixpath.join(base, target))
+        if path == "SKILL.md":
+            return f"#{anchor}" if anchor else "#main"
+        if path in paths:
+            return f"#{file_anchor(path)}"
+        return f"{skill['slug']}/{path}"
+    return resolve
+
+
+def page(base_dir, *, root, title, description, canonical, main, og_type="article", alternates=(), head_script=""):
+    """Fill template.html. `root` is the way back to the site root from the page: '' or '../'."""
+    with open(os.path.join(base_dir, "template.html"), "r", encoding="utf-8") as f:
+        out = f.read()
+    links = "\n  ".join(f'<link rel="alternate" type="{t}" href="{esc(h)}" title="{esc(label)}">'
+                        for t, h, label in alternates)
+    values = {
+        "TITLE": esc(title),
+        "DESCRIPTION": esc(description),
+        "CANONICAL": esc(canonical),
+        "OG_TYPE": og_type,
+        "ALTERNATES": links,
+        "HEAD_SCRIPT": head_script,
+        "FONTS_URL": esc(FONTS_URL),
+        "CSS_URL": esc(asset_url(base_dir, "site.css", root)),
+        "JS_URL": esc(asset_url(base_dir, "app.js", root)),
+        "HOME": root or "./",
+        "MAIN": main,
+    }
+    for key, value in values.items():
+        out = out.replace("{{ " + key + " }}", value)
+    leftover = re.findall(r"\{\{ [A-Z_]+ \}\}", out)
+    assert not leftover, f"unfilled placeholders: {leftover}"
+    return out
+
+
+# ── the index ──
+
+def skill_row(s):
+    return f"""          <li class="row">
+            <span class="row-num" aria-hidden="true"></span>
+            <div class="row-main">
+              <a class="row-q" href="{esc(skill_page(s))}">{esc(s['question'])}</a>
+              <p class="row-meta">{esc(s['title'])} · {files_line(s)} · {s['words']:,} words</p>
             </div>
-          </article>"""
+            <a class="btn btn-small" href="{esc(s['zip'])}" download aria-label="Download {esc(s['slug'])}.zip">Download .zip</a>
+          </li>"""
 
 
-def prompt_card(p):
-    badges = ""
-    if p["mode"] in MODE_BADGES:
-        label, cls = MODE_BADGES[p["mode"]]
-        badges += f'<span class="badge {cls}">{label}</span>'
-    if p["level"]:
-        badges += f'<span class="badge">{esc(p["level"])}</span>'
-    return f"""<article class="card" data-id="{esc(hash_of(p))}" data-kind="prompt" data-group="{esc(p['category'])}" data-level="{esc(p['level'])}">
-            <div class="card-top"><span class="card-num">#{prompt_number(p)}</span>{badges}</div>
-            <h4 class="card-question"><a href="#{esc(hash_of(p))}">{esc(p['question'])}</a></h4>
-            <p class="card-name">{esc(heading_title(p))}</p>
-            <div class="card-foot"><p class="card-meta">{p['words']:,} words</p></div>
-          </article>"""
+def open_in(text_id, what):
+    """The Open in a chat menu for the element that holds the text."""
+    links = "\n".join(f'            <a href="{esc(url.split("?")[0])}" data-chat="{esc(url)}" target="_blank" rel="noopener">{name}</a>'
+                      for name, url in CHATS)
+    return f"""<details class="open-in" data-text="{text_id}">
+          <summary class="btn">Open in a chat</summary>
+          <div class="open-in-menu">
+            <p class="open-in-note">Copies {what} first, then opens the chat.</p>
+{links}
+          </div>
+        </details>"""
 
 
-def skill_groups_html(skills):
-    out = []
+def prompt_row(p):
+    meta = [heading_title(p), MODE_LABELS.get(p["mode"], ""), p["level"], f"{p['words']:,} words"]
+    return f"""          <li class="row">
+            <span class="row-num">{prompt_number(p)}</span>
+            <div class="row-main">
+              <a class="row-q" href="{esc(prompt_page(p))}">{esc(p['question'])}</a>
+              <p class="row-meta">{' · '.join(esc(m) for m in meta if m)}</p>
+            </div>
+          </li>"""
+
+
+def index_main(skills, prompts):
+    groups = []
     for name, desc in SKILL_GROUPS:
-        cards = "\n          ".join(skill_card(s) for s in skills if s["category"] == name)
-        out.append(f"""<div class="group" data-group="{esc(name)}">
+        members = [s for s in skills if s["category"] == name]
+        rows = "\n".join(skill_row(s) for s in members)
+        groups.append(f"""      <div class="group">
         <div class="group-head">
           <h3>{esc(name)}</h3>
           <p>{esc(desc)}</p>
+          <span class="group-count">{plural(len(members), 'skill')}</span>
         </div>
-        <div class="skill-grid">
-          {cards}
-        </div>
+        <ul class="rows">
+{rows}
+        </ul>
       </div>""")
-    return "\n\n      ".join(out)
-
-
-def moves_html(prompts):
-    out = []
+    moves = []
     for category in CATEGORY_ORDER:
         verb, desc = MOVES[category]
-        cards = "\n          ".join(prompt_card(p) for p in prompts if p["category"] == category)
-        out.append(f"""<div class="move" data-group="{esc(category)}">
+        members = [p for p in prompts if p["category"] == category]
+        rows = "\n".join(prompt_row(p) for p in members)
+        moves.append(f"""      <div class="move">
         <div class="move-head">
           <h3>{esc(verb)}</h3>
-          <p class="move-what">{esc(desc)}</p>
-          <p class="move-cat">{esc(category)}</p>
+          <p>{esc(desc)}</p>
+          <span class="move-count">{plural(len(members), 'prompt')}</span>
         </div>
-        <div class="prompt-grid">
-          {cards}
-        </div>
+        <ul class="rows">
+{rows}
+        </ul>
       </div>""")
-    return "\n\n      ".join(out)
+    n_groups, n_moves = len(SKILL_GROUPS), len(CATEGORY_ORDER)
+    return f"""      <section class="hero" aria-labelledby="page-title">
+        <p class="kicker">Free collection by Siddhartha Chaturvedi</p>
+        <h1 id="page-title">Skills and prompts.</h1>
+        <p class="lede">For executives, MBA students, startup operators and people who run AI agents. A <strong>skill</strong> is a folder you install once; your agent uses it whenever the job comes up. A <strong>prompt</strong> is text you paste in for one task. Each answers one question.</p>
+        <p class="counts">
+          <a href="#skills">{plural(len(skills), 'skill')} · {n_groups} groups</a>
+          <span class="sep" aria-hidden="true">/</span>
+          <a href="#prompts">{plural(len(prompts), 'prompt')} · {n_moves} moves</a>
+        </p>
+        <div class="install-strip">
+          <div class="install-text">
+            <p class="kicker" id="install-label">For agents: install every skill with one line</p>
+            <code id="install-line">{esc(install_line())}</code>
+          </div>
+          <div class="install-actions">
+            <button class="btn btn-primary" type="button" data-copy="install-line" aria-describedby="install-label"><span class="btn-label">Copy</span></button>
+            {open_in("install-line", "the line")}
+          </div>
+        </div>
+      </section>
+
+      <section id="skills" class="section" aria-labelledby="skills-heading">
+        <div class="section-head">
+          <h2 id="skills-heading">Skills</h2>
+          <p class="section-sub">{plural(len(skills), 'skill')} in {n_groups} groups. Install once, download as a zip.</p>
+        </div>
+{chr(10).join(groups)}
+      </section>
+
+      <section id="prompts" class="section" aria-labelledby="prompts-heading">
+        <div class="section-head">
+          <h2 id="prompts-heading">Prompts</h2>
+          <p class="section-sub">{plural(len(prompts), 'prompt')} in {n_moves} moves, in the order a venture meets them. Each answers one question.</p>
+        </div>
+{chr(10).join(moves)}
+      </section>"""
 
 
-def filter_options():
-    skills = "".join(f'<option value="{esc(name)}">{esc(name)}</option>' for name, _ in SKILL_GROUPS)
-    moves = "".join(f'<option value="{esc(c)}">{esc(MOVES[c][0])}</option>' for c in CATEGORY_ORDER)
-    return (f'<option value="all">All</option><optgroup label="Skill groups">{skills}</optgroup>'
-            f'<optgroup label="Moves">{moves}</optgroup>')
+# ── one item ──
+
+def prompt_main(p, prompts):
+    verb = MOVES[p["category"]][0]
+    kicker = [verb, f"#{prompt_number(p)}", p["level"], MODE_LABELS.get(p["mode"], "")]
+    meta = f"{p['words']:,} words" + (" · " + ", ".join(p["tags"]) if p["tags"] else "")
+    body = Markdown(link=prompt_link(prompts), ids=set(RESERVED_IDS)).render(without_title(p["content"]))
+    return f"""      <nav class="crumbs" aria-label="Breadcrumb"><a href="./#prompts">All prompts</a></nav>
+
+      <header class="item-head">
+        <p class="kicker">{' · '.join(esc(k) for k in kicker if k)}</p>
+        <h1>{esc(heading_title(p))}</h1>
+        <p class="item-question">{esc(p['question'])}</p>
+        <p class="item-meta">{esc(meta)}</p>
+      </header>
+
+      <div class="actions">
+        <button class="btn btn-primary" type="button" data-copy="source"><span class="btn-label">Copy</span></button>
+        {open_in("source", "the prompt")}
+        <a class="btn" href="{esc(p['filename'])}">Markdown</a>
+        <a class="btn" href="{esc(REPO_URL)}/blob/main/{esc(p['filename'])}" rel="noopener">Source</a>
+      </div>
+
+      <article class="article">
+{body}
+      </article>
+      <textarea id="source" hidden readonly aria-hidden="true">{esc(p['content'])}</textarea>"""
 
 
-def level_chips(prompts):
-    present = [level for level in LEVELS if any(p["level"] == level for p in prompts)]
-    chips = ['<button class="chip" type="button" data-level="all" aria-pressed="true">All levels</button>']
-    chips += [f'<button class="chip" type="button" data-level="{esc(l)}" aria-pressed="false">{esc(l)}</button>' for l in present]
-    return "\n            ".join(chips)
+def skill_main(s):
+    ids = set(RESERVED_IDS)
+    body = Markdown(link=skill_link(s, "SKILL.md"), ids=ids).render(without_title(s["content"]))
+    panels = []
+    for record in s["files"]:
+        path = record["path"]
+        if path.endswith(".md"):
+            inner = Markdown(link=skill_link(s, path), shift=2, ids=ids).render(record["content"])
+        else:
+            inner = f"<pre><code>{html.escape(record['content'] or 'Not a text file. It is in the zip.', quote=False)}</code></pre>"
+        panels.append(f"""        <details class="file-panel" id="{file_anchor(path)}">
+          <summary><code>{esc(path)}</code><a class="file-raw" href="{esc(s['slug'])}/{esc(path)}" aria-label="{esc(path)}, raw file">Raw</a></summary>
+          <div class="file-body">
+{inner}
+          </div>
+        </details>""")
+    files = ""
+    if panels:
+        files = f"""
+        <section class="files" aria-labelledby="files">
+          <h2 id="files">Files in this skill</h2>
+          <p>Keep these beside <code>SKILL.md</code>, at the same paths. The zip has them all.</p>
+{chr(10).join(panels)}
+        </section>"""
+    return f"""      <nav class="crumbs" aria-label="Breadcrumb"><a href="../#skills">All skills</a></nav>
+
+      <header class="item-head">
+        <p class="kicker">Skill · {esc(s['category'])}</p>
+        <h1>{esc(s['title'])}</h1>
+        <p class="item-question">{esc(s['question'])}</p>
+        <p class="item-meta">{files_line(s)} · {s['words']:,} words</p>
+      </header>
+
+      <div class="actions">
+        <a class="btn btn-primary" href="{esc(s['slug'])}.zip" download>Download .zip</a>
+        <button class="btn" type="button" data-copy="source"><span class="btn-label">Copy SKILL.md</span></button>
+        <a class="btn" href="{esc(s['slug'])}/SKILL.md">Markdown</a>
+        <a class="btn" href="{esc(s['link'])}" rel="noopener">Source</a>
+      </div>
+      <p class="install-note">Unzip it into <code>~/.claude/skills/</code> for every project, or <code>.claude/skills/</code> for one. Any agent that reads SKILL.md can load the folder as is. To install every skill at once, give your agent the line on the <a href="../">main page</a>.</p>
+
+      <article class="article">
+{body}
+{files}
+      </article>
+      <textarea id="source" hidden readonly aria-hidden="true">{esc(s['source'])}</textarea>"""
 
 
-def asset_url(base_dir, name):
-    """assets/<name>?v=<content hash>, so a changed file is never served from an old cache."""
-    with open(os.path.join(base_dir, ASSETS_DIR, name), "rb") as f:
-        digest = hashlib.sha256(f.read()).hexdigest()[:10]
-    return f"{ASSETS_DIR}/{name}?v={digest}"
+# ── for agents ──
+
+def catalog(skills, prompts):
+    """index.json: every item with its full text and every address it has."""
+    def skill(s):
+        base = f"{SITE_URL}/{SKILLS_DIR}/{s['slug']}"
+        return {"id": s["slug"], "kind": "skill", "group": s["category"], "question": s["question"],
+                "title": s["title"], "description": s["description"], "words": s["words"],
+                "page": f"{SITE_URL}/{skill_page(s)}", "raw": f"{base}/SKILL.md", "zip": f"{SITE_URL}/{s['zip']}",
+                "source": s["link"], "files": [f"{base}/{r['path']}" for r in s["files"]], "content": s["source"]}
+
+    def prompt(p):
+        return {"id": stem(p), "kind": "prompt", "number": prompt_number(p), "title": heading_title(p),
+                "question": p["question"], "move": MOVES[p["category"]][0], "workstream": p["category"],
+                "level": p["level"], "mode": p["mode"] or "chat", "tags": p["tags"], "words": p["words"],
+                "page": f"{SITE_URL}/{prompt_page(p)}", "raw": f"{SITE_URL}/{p['filename']}",
+                "source": f"{REPO_URL}/blob/main/{p['filename']}", "content": p["content"]}
+
+    return {"name": "Skills and prompts", "by": "Siddhartha Chaturvedi", "url": f"{SITE_URL}/",
+            "install": install_line(), "install_guide": f"{SITE_URL}/{SKILLS_DIR}/install.md",
+            "skills": [skill(s) for s in skills], "prompts": [prompt(p) for p in prompts]}
 
 
-def page_data(skills, prompts):
-    """What app.js needs to open one item: its text, its files and its place in the order."""
-    items = []
+def index_markdown(skills, prompts):
+    """index.md: the main page as Markdown, every address written out."""
+    lines = ["# Skills and prompts", "",
+             "A free collection by Siddhartha Chaturvedi for executives, MBA students, startup operators and people who run AI agents. "
+             "A skill is a folder you install once; your agent uses it whenever the job comes up. "
+             "A prompt is text you paste in for one task. Each answers one question.", "",
+             f"- Page for people: {SITE_URL}/",
+             f"- Everything with its full text: {SITE_URL}/index.json",
+             f"- Short index for agents: {SITE_URL}/llms.txt", "",
+             "## Install every skill", "", "Give your agent this line:", "", f"> {install_line()}", "",
+             "## Skills", "",
+             f"{plural(len(skills), 'skill')} in {len(SKILL_GROUPS)} groups. Each is a folder with a SKILL.md, and each downloads as one zip.", ""]
+    for name, desc in SKILL_GROUPS:
+        lines += [f"### {name}", "", f"{desc}.", ""]
+        for s in (s for s in skills if s["category"] == name):
+            base = f"{SITE_URL}/{SKILLS_DIR}/{s['slug']}"
+            lines += [f"- **{s['question']}** {s['title']}. {files_line(s)}, {s['words']:,} words.",
+                      f"  Page: {SITE_URL}/{skill_page(s)}", f"  SKILL.md: {base}/SKILL.md", f"  Zip: {SITE_URL}/{s['zip']}"]
+        lines.append("")
+    lines += ["## Prompts", "",
+              f"{plural(len(prompts), 'prompt')} in {len(CATEGORY_ORDER)} moves, in the order a venture meets them.", ""]
+    for category in CATEGORY_ORDER:
+        verb, desc = MOVES[category]
+        lines += [f"### {verb}", "", f"{desc}.", ""]
+        for p in (p for p in prompts if p["category"] == category):
+            facts = ", ".join(x for x in [MODE_LABELS.get(p["mode"], ""), p["level"], f"{p['words']:,} words"] if x)
+            lines += [f"- **#{prompt_number(p)} {p['question']}** {heading_title(p)}. {facts}.",
+                      f"  Page: {SITE_URL}/{prompt_page(p)}", f"  Markdown: {SITE_URL}/{p['filename']}"]
+        lines.append("")
+    return "\n".join(lines)
+
+
+def llms_txt(skills, prompts):
+    """llms.txt, in the llmstxt.org form: what the site is, then a link to each item's Markdown."""
+    lines = ["# Skills and prompts by Siddhartha Chaturvedi", "",
+             f"> {plural(len(skills), 'agent skill')} in {len(SKILL_GROUPS)} groups and {plural(len(prompts), 'prompt')} in "
+             f"{len(CATEGORY_ORDER)} moves, for strategy, product, go-to-market, finance, org design and work with AI agents. "
+             "Every item is a plain Markdown file.", "",
+             f"To install every skill, read {SITE_URL}/{SKILLS_DIR}/install.md and follow it.", "",
+             "## Indexes", "",
+             f"- [index.json]({SITE_URL}/index.json): every skill and prompt with its full text",
+             f"- [index.md]({SITE_URL}/index.md): the collection as one Markdown index, with every page, file and zip",
+             f"- [Install guide]({SITE_URL}/{SKILLS_DIR}/install.md): how an agent installs the skills and fits them to a person", "",
+             "## Skills", ""]
     for s in skills:
-        items.append({"id": hash_of(s), "kind": "skill", "slug": s["slug"], "title": s["title"],
-                      "question": s["question"], "group": s["category"], "groupLabel": s["category"],
-                      "description": s["description"], "words": s["words"], "filesLine": files_line(s),
-                      "zip": s["zip"], "link": s["link"], "content": s["content"], "source": s["source"],
-                      "files": s["files"]})
+        lines.append(f"- [{s['slug']}]({SITE_URL}/{SKILLS_DIR}/{s['slug']}/SKILL.md): {s['question']} "
+                     f"{s['category']}. Zip: {SITE_URL}/{s['zip']}")
+    lines += ["", "## Prompts", ""]
     for p in prompts:
-        items.append({"id": hash_of(p), "kind": "prompt", "number": prompt_number(p), "title": heading_title(p),
-                      "question": p["question"], "group": p["category"], "groupLabel": MOVES[p["category"]][0],
-                      "level": p["level"], "mode": p["mode"] or "chat", "tags": p["tags"], "words": p["words"],
-                      "link": f"{REPO_URL}/blob/main/{p['filename']}", "content": p["content"], "source": p["content"]})
-    aliases = {old: {"id": f"skill-{slug}", "file": path} for old, (slug, path) in SKILL_FOLDS.items()}
-    return {"items": items, "aliases": aliases, "install": install_line()}
+        facts = ", ".join(x for x in [MOVES[p["category"]][0], MODE_LABELS.get(p["mode"], ""), p["level"]] if x)
+        lines.append(f"- [{prompt_number(p)} {heading_title(p)}]({SITE_URL}/{p['filename']}): {p['question']} {facts}.")
+    return "\n".join(lines) + "\n"
+
+
+# ── checks ──
+
+def check_pages(base_dir, pages, also=()):
+    """Stop the build if a page links to a file that is not there, or to an id it does not have.
+    also: files this build is about to write."""
+    problems = []
+    for rel, text in pages.items():
+        here = posixpath.dirname(rel)
+        ids = set(re.findall(r'\sid="([^"]+)"', text))
+        for target in re.findall(r'\s(?:href|src)="([^"]+)"', text):
+            target = html.unescape(target)
+            if re.match(r"^(https?:|mailto:|data:)", target):
+                continue
+            path, _, anchor = target.partition("#")
+            path = path.split("?")[0]
+            if not path:
+                if anchor and anchor not in ids:
+                    problems.append(f"{rel}: links to #{anchor}, which is not on the page")
+                continue
+            resolved = posixpath.normpath(posixpath.join(here, path))
+            full = os.path.join(base_dir, resolved)
+            if os.path.isdir(full):
+                full = os.path.join(full, "index.html")
+            if resolved not in pages and resolved not in also and not os.path.isfile(full):
+                problems.append(f"{rel}: links to {target}, which is not a file")
+            elif anchor and resolved in pages and anchor not in set(re.findall(r'\sid="([^"]+)"', pages[resolved])):
+                problems.append(f"{rel}: links to {target}, which has no #{anchor}")
+    if problems:
+        raise SystemExit("Page check failed:\n  " + "\n  ".join(problems))
+
+
+def check_stale(base_dir, prompts):
+    """A prompt page with no prompt beside it is left from a renamed prompt. Say so; never delete."""
+    live = {prompt_page(p) for p in prompts}
+    stale = [f for f in os.listdir(base_dir) if re.match(r"^\d+_.*\.html$", f) and f not in live]
+    if stale:
+        raise SystemExit("These pages have no prompt any more. Move them out of the repo, then build again:\n  "
+                         + "\n  ".join(sorted(stale)))
 
 
 def build_site():
@@ -625,50 +1180,53 @@ def build_site():
 
     prompts = load_prompts(base_dir)
     check_mece(prompts)
+    sync_megaskill(base_dir)
     skills = load_skills(base_dir)
     check_skills(base_dir, skills)
+    check_stale(base_dir, prompts)
     print(f"Found {len(prompts)} prompts and {len(skills)} skills.")
 
     write_skill_zips(base_dir, skills)
     write_install_guide(base_dir, skills)
-    write_skills_forward(base_dir)
+    links = old_links(skills, prompts)
+    write_skills_forward(base_dir, links)
     write_redirects(base_dir)
 
-    n_groups, n_moves = len(SKILL_GROUPS), len(CATEGORY_ORDER)
-    values = {
-        "PAGE_TITLE": "Skills and prompts | Siddhartha Chaturvedi",
-        "PAGE_DESCRIPTION": (f"A free collection by Siddhartha Chaturvedi: {len(skills)} agent skills in {n_groups} groups, "
-                             f"and {len(prompts)} prompts in {n_moves} moves for strategy, product, go-to-market, finance and org design."),
-        "PAGE_URL": f"{SITE_URL}/",
-        "CSS_URL": asset_url(base_dir, "site.css"),
-        "JS_URL": asset_url(base_dir, "app.js"),
-        "MARKED_URL": MARKED_URL,
-        "SKILLS_KICKER": f"{plural(len(skills), 'skill')} · {n_groups} groups",
-        "PROMPTS_KICKER": f"{plural(len(prompts), 'prompt')} · {n_moves} moves",
-        "SKILLS_SUB": f"{plural(len(skills), 'skill')} in {n_groups} groups. Install once, download as a zip.",
-        "PROMPTS_SUB": f"{plural(len(prompts), 'prompt')} in {n_moves} moves, in the order a venture meets them. Each answers one question.",
-        "INSTALL_LINE": esc(install_line()),
-        "FILTER_OPTIONS": filter_options(),
-        "LEVEL_CHIPS": level_chips(prompts),
-        "TOTAL": str(len(skills) + len(prompts)),
-        "SKILL_GROUPS_HTML": skill_groups_html(skills),
-        "MOVES_HTML": moves_html(prompts),
-        # Escape "</" so text inside a prompt or skill can never close the data script tag.
-        "PAGE_DATA": json.dumps(page_data(skills, prompts), ensure_ascii=False).replace("</", "<\\/"),
-    }
-    copy = json.dumps({k: v for k, v in values.items() if k != "PAGE_DATA"}, ensure_ascii=False)
-    assert not re.search(r"[–—]", copy), "no en or em dashes in page copy"
+    description = (f"A free collection by Siddhartha Chaturvedi: {len(skills)} agent skills in {len(SKILL_GROUPS)} groups, "
+                   f"and {len(prompts)} prompts in {len(CATEGORY_ORDER)} moves for strategy, product, go-to-market, finance and org design.")
+    # The one-page site used #name addresses. Send each to the page that holds that item now.
+    links_json = json.dumps(links, separators=(",", ":"))
+    forward = ("<script>(function(){var m=" + links_json + ",h=location.hash.slice(1);"
+               "try{h=decodeURIComponent(h)}catch(e){}"
+               "if(Object.prototype.hasOwnProperty.call(m,h))location.replace(m[h]);})();</script>")
+    pages = {"index.html": page(base_dir, root="", title=PAGE_TITLE, description=description, canonical=f"{SITE_URL}/",
+                                main=index_main(skills, prompts), og_type="website", head_script=forward,
+                                alternates=[("text/markdown", "index.md", "This page as Markdown"),
+                                            ("application/json", "index.json", "Every item with its full text")])}
+    for p in prompts:
+        pages[prompt_page(p)] = page(
+            base_dir, root="", title=f"{heading_title(p)} | Siddhartha Chaturvedi",
+            description=f"{p['question']} Prompt {prompt_number(p)} in a free collection of skills and prompts by Siddhartha Chaturvedi.",
+            canonical=f"{SITE_URL}/{prompt_page(p)}", main=prompt_main(p, prompts),
+            alternates=[("text/markdown", p["filename"], "This prompt as Markdown")])
+    for s in skills:
+        pages[skill_page(s)] = page(
+            base_dir, root="../", title=f"{s['title']} | Siddhartha Chaturvedi",
+            description=f"{s['question']} {first_sentence(s['description'])}",
+            canonical=f"{SITE_URL}/{skill_page(s)}", main=skill_main(s),
+            alternates=[("text/markdown", f"{s['slug']}/SKILL.md", "This skill as Markdown")])
 
-    with open(os.path.join(base_dir, "template.html"), 'r', encoding='utf-8') as f:
-        page = f.read()
-    for key, value in values.items():
-        page = page.replace("{{ " + key + " }}", value)
-    leftover = re.findall(r"\{\{ [A-Z_]+ \}\}", page)
-    assert not leftover, f"unfilled placeholders: {leftover}"
-    assert not re.search(r"[–—]", page.split('<script id="page-data"')[0]), "no en or em dashes in the page"
-    with open(os.path.join(base_dir, "index.html"), 'w', encoding='utf-8') as f:
-        f.write(page)
-    print("Wrote index.html")
+    machine = {"index.md": index_markdown(skills, prompts), "llms.txt": llms_txt(skills, prompts),
+               "index.json": json.dumps(catalog(skills, prompts), ensure_ascii=False, indent=1) + "\n"}
+    for rel, text in {**pages, **machine}.items():
+        assert not re.search(r"[–—]", text), f"{rel}: no en or em dashes"
+    check_pages(base_dir, pages, also=set(machine))
+
+    for rel, text in {**pages, **machine}.items():
+        with open(os.path.join(base_dir, rel), "w", encoding="utf-8") as f:
+            f.write(text)
+    print(f"Wrote index.html, {len(prompts)} prompt pages, {len(skills)} skill pages")
+    print("Wrote index.md, index.json, llms.txt")
     print("Moves: " + ", ".join(MOVES[c][0] for c in CATEGORY_ORDER))
     print("Skill groups: " + ", ".join(name for name, _ in SKILL_GROUPS))
 

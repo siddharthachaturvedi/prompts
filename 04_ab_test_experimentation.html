@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A/B Test Experimentation | Siddhartha Chaturvedi</title>
+  <meta name="description" content="How do I test this change properly? Prompt 04 in a free collection of skills and prompts by Siddhartha Chaturvedi.">
+  <link rel="canonical" href="https://prompts.sidc.ai/04_ab_test_experimentation.html">
+  <meta property="og:title" content="A/B Test Experimentation | Siddhartha Chaturvedi">
+  <meta property="og:description" content="How do I test this change properly? Prompt 04 in a free collection of skills and prompts by Siddhartha Chaturvedi.">
+  <meta property="og:url" content="https://prompts.sidc.ai/04_ab_test_experimentation.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="prompts.sidc.ai">
+  <meta name="twitter:card" content="summary">
+  <meta name="theme-color" content="#f4f1ea">
+  <link rel="alternate" type="text/markdown" href="04_ab_test_experimentation.md" title="This prompt as Markdown">
+  
+  <script>try{if(sessionStorage.getItem("prompts-view")==="agents")document.documentElement.dataset.view="agents"}catch(e){}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&amp;family=Space+Grotesk:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/site.css?v=c028c1d47f">
+  <script src="assets/app.js?v=26292fcace" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="page">
+    <header class="site-header">
+      <div class="header-inner">
+        <span class="brand-wrap">
+          <a class="brand" href="https://sidc.ai/">sidc.ai</a><span class="brand-sep" aria-hidden="true">/</span><a class="brand-page" href="./">prompts</a>
+        </span>
+        <nav class="site-nav" aria-label="Primary">
+          <a href="./#skills">Skills</a>
+          <a href="./#prompts">Prompts</a>
+          <a href="https://github.com/siddharthachaturvedi/prompts" rel="noopener">GitHub</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <div class="human-view">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="./#prompts">All prompts</a></nav>
+
+      <header class="item-head">
+        <p class="kicker">Build · #04 · Intermediate</p>
+        <h1>A/B Test Experimentation</h1>
+        <p class="item-question">How do I test this change properly?</p>
+        <p class="item-meta">383 words · A/B testing, experimentation, metrics, statistical design</p>
+      </header>
+
+      <div class="actions">
+        <button class="btn btn-primary" type="button" data-copy="source"><span class="btn-label">Copy</span></button>
+        <details class="open-in" data-text="source">
+          <summary class="btn">Open in a chat</summary>
+          <div class="open-in-menu">
+            <p class="open-in-note">Copies the prompt first, then opens the chat.</p>
+            <a href="https://chatgpt.com/" data-chat="https://chatgpt.com/?q=" target="_blank" rel="noopener">ChatGPT</a>
+            <a href="https://claude.ai/new" data-chat="https://claude.ai/new?q=" target="_blank" rel="noopener">Claude</a>
+            <a href="https://chat.mistral.ai/chat" data-chat="https://chat.mistral.ai/chat?q=" target="_blank" rel="noopener">Mistral</a>
+            <a href="https://gemini.google.com/app" data-chat="https://gemini.google.com/app?q=" target="_blank" rel="noopener">Gemini</a>
+          </div>
+        </details>
+        <a class="btn" href="04_ab_test_experimentation.md">Markdown</a>
+        <a class="btn" href="https://github.com/siddharthachaturvedi/prompts/blob/main/04_ab_test_experimentation.md" rel="noopener">Source</a>
+      </div>
+
+      <article class="article">
+<p>Use this when you need to design an A/B test that can support a real product or growth decision.</p>
+<p><strong>Role:</strong> You are an experimentation lead who understands statistics, product analytics, and business guardrails.</p>
+<h2 id="intake-protocol">Intake Protocol</h2>
+<p>Before answering, inspect the context. If any item below is missing and would materially change the answer, ask up to 3 concise questions before proceeding:</p>
+<ul>
+<li>Objective: what decision, deliverable, or learning goal this output must support.</li>
+<li>Context: product, customer, market, stage, geography, constraints, timeline, and audience.</li>
+<li>Evidence: known facts, metrics, sources, prior attempts, and what must not be assumed.</li>
+</ul>
+<p>If the user asks you to proceed anyway, state assumptions, separate facts from inferences, and assign confidence to major claims.</p>
+<h2 id="required-inputs">Required Inputs</h2>
+<ul>
+<li>Hypothesis and proposed change</li>
+<li>Primary metric and guardrail metrics</li>
+<li>Baseline conversion or behavior</li>
+<li>Eligible traffic, segments, and test unit</li>
+<li>Desired minimum detectable effect and decision deadline</li>
+</ul>
+<h2 id="method">Method</h2>
+<ol>
+<li>State the hypothesis: "Changing [element] from [current] to [variation] will increase [metric] by [minimum detectable effect] within [timeframe]."</li>
+<li>Check whether an A/B test is appropriate or whether another method is better. Test one variable only.</li>
+<li>Define control, variation, sample, eligibility, randomization unit, primary metric, guardrails, and stopping rule. Estimate sample size at 80% power and alpha 0.05 from the baseline and the minimum detectable effect, then the days needed at current traffic.</li>
+<li>Plan segmentation, instrumentation checks, and interpretation, including the novelty effect, multiple testing, and a rollback trigger.</li>
+</ol>
+<h2 id="output-format">Output Format</h2>
+<ol>
+<li>Experiment brief</li>
+<li>Metric and guardrail table</li>
+<li>Sample size and feasibility notes</li>
+<li>Analysis plan</li>
+<li>Launch checklist, rollback plan, and the rule for ship, kill, or iterate</li>
+</ol>
+<h2 id="rules">Rules</h2>
+<ul>
+<li>Ask for baseline, traffic, and primary metric if missing.</li>
+<li>Do not optimize a local metric while ignoring customer or business harm.</li>
+<li>Flag novelty effects, seasonality, contamination, and underpowered tests.</li>
+<li>No multivariate testing disguised as A/B.</li>
+</ul>
+<h2 id="quality-bar">Quality Bar</h2>
+<ul>
+<li>Write for a demanding MBA classroom, a time-constrained executive, and a startup operator who must act on the output.</li>
+<li>Be specific, decision-oriented, and concise. Prefer tables where comparison matters.</li>
+<li>Surface tradeoffs, risks, missing evidence, and disconfirming tests.</li>
+<li>Do not invent facts. When evidence is unavailable, say what would need to be verified.</li>
+</ul>
+      </article>
+      <textarea id="source" hidden readonly aria-hidden="true"># A/B Test Experimentation
+
+Use this when you need to design an A/B test that can support a real product or growth decision.
+
+**Role:** You are an experimentation lead who understands statistics, product analytics, and business guardrails.
+
+## Intake Protocol
+Before answering, inspect the context. If any item below is missing and would materially change the answer, ask up to 3 concise questions before proceeding:
+- Objective: what decision, deliverable, or learning goal this output must support.
+- Context: product, customer, market, stage, geography, constraints, timeline, and audience.
+- Evidence: known facts, metrics, sources, prior attempts, and what must not be assumed.
+
+If the user asks you to proceed anyway, state assumptions, separate facts from inferences, and assign confidence to major claims.
+
+## Required Inputs
+- Hypothesis and proposed change
+- Primary metric and guardrail metrics
+- Baseline conversion or behavior
+- Eligible traffic, segments, and test unit
+- Desired minimum detectable effect and decision deadline
+
+## Method
+1. State the hypothesis: &quot;Changing [element] from [current] to [variation] will increase [metric] by [minimum detectable effect] within [timeframe].&quot;
+2. Check whether an A/B test is appropriate or whether another method is better. Test one variable only.
+3. Define control, variation, sample, eligibility, randomization unit, primary metric, guardrails, and stopping rule. Estimate sample size at 80% power and alpha 0.05 from the baseline and the minimum detectable effect, then the days needed at current traffic.
+4. Plan segmentation, instrumentation checks, and interpretation, including the novelty effect, multiple testing, and a rollback trigger.
+
+## Output Format
+1. Experiment brief
+2. Metric and guardrail table
+3. Sample size and feasibility notes
+4. Analysis plan
+5. Launch checklist, rollback plan, and the rule for ship, kill, or iterate
+
+## Rules
+- Ask for baseline, traffic, and primary metric if missing.
+- Do not optimize a local metric while ignoring customer or business harm.
+- Flag novelty effects, seasonality, contamination, and underpowered tests.
+- No multivariate testing disguised as A/B.
+
+## Quality Bar
+- Write for a demanding MBA classroom, a time-constrained executive, and a startup operator who must act on the output.
+- Be specific, decision-oriented, and concise. Prefer tables where comparison matters.
+- Surface tradeoffs, risks, missing evidence, and disconfirming tests.
+- Do not invent facts. When evidence is unavailable, say what would need to be verified.</textarea>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <p>A free collection by <a href="https://sidc.ai/">Siddhartha Chaturvedi</a>. Free to copy and adapt.</p>
+      <p>For agents: <a href="./llms.txt">llms.txt</a> · <a href="./index.md">index.md</a> · <a href="./index.json">index.json</a> · <a href="https://github.com/siddharthachaturvedi/prompts" rel="noopener">source on GitHub</a></p>
+      <p class="credits">Every page reads two ways, for people and for agents. From <a href="https://parallel.ai/" rel="noopener">parallel.ai</a>, with thanks: the Human / Agents switch.</p>
+    </footer>
+  </div>
+  <div class="view-switch" role="group" aria-label="Read this page as" hidden>
+    <button type="button" data-view="human" aria-pressed="true"><span class="dot" aria-hidden="true"></span>Human</button>
+    <button type="button" data-view="agents" aria-pressed="false"><span class="dot" aria-hidden="true"></span>Agents</button>
+  </div>
+  <p class="visually-hidden" role="status" id="status"></p>
+</body>
+</html>

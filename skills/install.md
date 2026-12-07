@@ -6,6 +6,7 @@ You are an agent. A person gave you one line that points here. This page tells y
 
 | Skill | What it does | File | Supporting files |
 |---|---|---|---|
+| `megaskill` | Sets up and tunes a person's whole agent system in one pass. | https://prompts.sidc.ai/skills/megaskill/SKILL.md | https://prompts.sidc.ai/skills/megaskill/parts/claims-audit/README.md<br>https://prompts.sidc.ai/skills/megaskill/parts/fresh-agent-test/README.md<br>https://prompts.sidc.ai/skills/megaskill/parts/full-context-backbone/README.md<br>https://prompts.sidc.ai/skills/megaskill/parts/full-context-backbone/references/claude-code.md<br>https://prompts.sidc.ai/skills/megaskill/parts/full-context-backbone/references/codex.md<br>https://prompts.sidc.ai/skills/megaskill/parts/full-context-backbone/references/vibe.md<br>https://prompts.sidc.ai/skills/megaskill/parts/grooming/README.md<br>https://prompts.sidc.ai/skills/megaskill/parts/grooming/references/confluence.md<br>https://prompts.sidc.ai/skills/megaskill/parts/grooming/references/prompt-library.md<br>https://prompts.sidc.ai/skills/megaskill/parts/handoff/README.md<br>https://prompts.sidc.ai/skills/megaskill/parts/plainspoken/README.md<br>https://prompts.sidc.ai/skills/megaskill/parts/plainspoken/agents/openai.yaml<br>https://prompts.sidc.ai/skills/megaskill/parts/plainspoken/references/examples.md<br>https://prompts.sidc.ai/skills/megaskill/parts/plainspoken/references/research.md<br>https://prompts.sidc.ai/skills/megaskill/parts/plainspoken/references/validation.md<br>https://prompts.sidc.ai/skills/megaskill/references/loops.md<br>https://prompts.sidc.ai/skills/megaskill/references/rtk.md |
 | `full-context-backbone` | The standing setup that gives every agent full context before it acts. | https://prompts.sidc.ai/skills/full-context-backbone/SKILL.md | https://prompts.sidc.ai/skills/full-context-backbone/references/claude-code.md<br>https://prompts.sidc.ai/skills/full-context-backbone/references/codex.md<br>https://prompts.sidc.ai/skills/full-context-backbone/references/vibe.md |
 | `handoff` | Moves work between agents or sessions with nothing lost. | https://prompts.sidc.ai/skills/handoff/SKILL.md | - |
 | `fresh-agent-test` | Tests any written instruction (a skill, a prompt, an install guide, a handoff brief) by giving it to a fresh agent that knows nothing else, then fixes the instruction where the agent stumbles. | https://prompts.sidc.ai/skills/fresh-agent-test/SKILL.md | - |
@@ -16,6 +17,8 @@ You are an agent. A person gave you one line that points here. This page tells y
 Each skill is a folder named after the skill, holding one Markdown file named `SKILL.md`. Some keep supporting files beside it, in the same folder. Those are in the last column, and the skill is not complete without them. Nothing here is code to run.
 
 Every skill is complete on its own. None needs another installed beside it. You can also fetch any skill as one zip of its whole folder: https://prompts.sidc.ai/skills/<name>.zip
+
+`megaskill` runs the other six in one pass, and carries a copy of each in its `parts/` folder. In each copy the skill's `SKILL.md` is saved as `README.md`, so it does not load as a second skill. Install it with the others, or alone if the person wants only the one-pass version.
 
 ## If an earlier version is installed
 
@@ -50,6 +53,10 @@ If any of these folders is in the person's skills location, it is from the earli
 ## Adapt: ask, then tailor
 
 First ask which of the skills the person expects to use. Tailor only those.
+
+### megaskill
+
+Nothing to tailor now. It asks its own questions when it runs, and shows its plan before it changes anything. Do not edit its `parts/`: the next install replaces them. Local settings go in the standalone skills, and megaskill reads those copies first.
 
 ### handoff, fresh-agent-test, claims-audit, plainspoken
 

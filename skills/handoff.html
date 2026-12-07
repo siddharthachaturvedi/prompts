@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Handoff | Siddhartha Chaturvedi</title>
+  <meta name="description" content="What has to travel with work when it changes hands? Moves work between agents or sessions with nothing lost.">
+  <link rel="canonical" href="https://prompts.sidc.ai/skills/handoff.html">
+  <meta property="og:title" content="Handoff | Siddhartha Chaturvedi">
+  <meta property="og:description" content="What has to travel with work when it changes hands? Moves work between agents or sessions with nothing lost.">
+  <meta property="og:url" content="https://prompts.sidc.ai/skills/handoff.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="prompts.sidc.ai">
+  <meta name="twitter:card" content="summary">
+  <meta name="theme-color" content="#f4f1ea">
+  <link rel="alternate" type="text/markdown" href="handoff/SKILL.md" title="This skill as Markdown">
+  
+  <script>try{if(sessionStorage.getItem("prompts-view")==="agents")document.documentElement.dataset.view="agents"}catch(e){}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&amp;family=Space+Grotesk:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/site.css?v=c028c1d47f">
+  <script src="../assets/app.js?v=26292fcace" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="page">
+    <header class="site-header">
+      <div class="header-inner">
+        <span class="brand-wrap">
+          <a class="brand" href="https://sidc.ai/">sidc.ai</a><span class="brand-sep" aria-hidden="true">/</span><a class="brand-page" href="../">prompts</a>
+        </span>
+        <nav class="site-nav" aria-label="Primary">
+          <a href="../#skills">Skills</a>
+          <a href="../#prompts">Prompts</a>
+          <a href="https://github.com/siddharthachaturvedi/prompts" rel="noopener">GitHub</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <div class="human-view">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="../#skills">All skills</a></nav>
+
+      <header class="item-head">
+        <p class="kicker">Skill · Coordinate</p>
+        <h1>Handoff</h1>
+        <p class="item-question">What has to travel with work when it changes hands?</p>
+        <p class="item-meta">SKILL.md only · 1,344 words</p>
+      </header>
+
+      <div class="actions">
+        <a class="btn btn-primary" href="handoff.zip" download>Download .zip</a>
+        <button class="btn" type="button" data-copy="source"><span class="btn-label">Copy SKILL.md</span></button>
+        <a class="btn" href="handoff/SKILL.md">Markdown</a>
+        <a class="btn" href="https://github.com/siddharthachaturvedi/prompts/tree/main/skills/handoff" rel="noopener">Source</a>
+      </div>
+      <p class="install-note">Unzip it into <code>~/.claude/skills/</code> for every project, or <code>.claude/skills/</code> for one. Any agent that reads SKILL.md can load the folder as is. To install every skill at once, give your agent the line on the <a href="../">main page</a>.</p>
+
+      <article class="article">
+<p>Work moves in two directions, and each direction has one document.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Document</th><th>Direction</th><th>The question it answers</th></tr></thead>
+<tbody>
+<tr><td><strong>Brief</strong></td><td>Out, with the work</td><td>What do I need to continue correctly?</td></tr>
+<tr><td><strong>Report</strong></td><td>Back, with the result</td><td>What is now true, and how sure are you?</td></tr>
+</tbody>
+</table></div>
+<p>Use the brief when work moves on: to another agent, another tool, another day, or another person. Use the report when work comes back.</p>
+<h2 id="the-brief">The brief</h2>
+<p>A new session knows only what the brief tells it. Everything else you learned is gone. The brief is not a summary of what happened. It is the smallest set of facts and rules that lets a stranger continue correctly.</p>
+<h3 id="before-you-write">Before you write</h3>
+<p>Check the state. Do not write it from memory.</p>
+<ul>
+<li><strong>Where the work lives.</strong> Repository, folder, document or system. Give an address the receiver can reach, such as a remote URL. A path on your own machine helps nobody else.</li>
+<li><strong>The exact state.</strong> Branch and commit, open pull requests, uncommitted changes, what is live and what is only local.</li>
+<li><strong>What is durable.</strong> Say which facts are already recorded in the work itself, and which exist only in this conversation. Only the second kind needs the brief.</li>
+</ul>
+<p>Run every check you can. Known limits is for what you tried and could not check. It is not a place to park a check you skipped.</p>
+<p>Do not state an absence you did not look for. "No open pull requests" and "nothing deploys automatically" are claims. Check them, or list them as unknown.</p>
+<h3 id="the-six-sections">The six sections</h3>
+<p>Each section answers one question. Together they cover everything a receiver needs, and they do not overlap.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Section</th><th>Question it answers</th><th>What goes in</th></tr></thead>
+<tbody>
+<tr><td><strong>Where</strong></td><td>What exists, and in what state?</td><td>Address, exact state, and the three to five files to read first</td></tr>
+<tr><td><strong>How it works</strong></td><td>What would I get wrong by guessing?</td><td>Only the mechanics that are not obvious: generated files, build checks, naming rules, what breaks</td></tr>
+<tr><td><strong>Rules</strong></td><td>How does the owner want this done?</td><td>Standing preferences as rules, in the owner's own words where you have them. Include what counts as published or done</td></tr>
+<tr><td><strong>Do now</strong></td><td>What am I already cleared to do?</td><td>Ordered steps. Each one has a check that shows it worked</td></tr>
+<tr><td><strong>Ask first</strong></td><td>What needs a yes before I touch it?</td><td>Anything public, permanent, costly, or a matter of the owner's taste</td></tr>
+<tr><td><strong>Known limits</strong></td><td>What should I not trust?</td><td>What was not verified, what was assumed, what is known to be missing</td></tr>
+</tbody>
+</table></div>
+<p>Do now and Ask first are the line between authority and no authority. Draw it carefully. A receiver will act on everything in Do now without asking.</p>
+<p>A Do now step must not depend on an Ask first answer. If it does, it belongs under Ask first.</p>
+<h3 id="rules-for-writing-it">Rules for writing it</h3>
+<ul>
+<li><strong>Facts the receiver can check.</strong> A commit id, a file path, a URL, a count. Not "mostly done".</li>
+<li><strong>No history.</strong> Leave out how you got here unless a dead end would be repeated. Then give it one line.</li>
+<li><strong>One screen.</strong> About 300 words. If it is longer, you are summarizing, not briefing.</li>
+<li><strong>Imperative and plain.</strong> Short sentences. No praise, no narrative.</li>
+<li><strong>No secrets.</strong> No keys, tokens, passwords or personal identifiers. Say where a credential lives, never what it is.</li>
+<li><strong>Stand alone.</strong> No "as discussed" and no "the earlier fix". The receiver was not there.</li>
+</ul>
+<h3 id="template">Template</h3>
+<pre><code>You are picking up work on &lt;what&gt;. Read before you act.
+Before you change anything, check the state below. If it differs, tell me first.
+When you finish, report what changed, where it is, how you verified it, and what you did not verify. Show any failure with its output.
+
+WHERE
+- &lt;address&gt;. &lt;what is live and how it gets there&gt;.
+- State: &lt;branch&gt; at &lt;commit&gt;. &lt;open pull requests&gt;. &lt;uncommitted changes&gt;.
+- Read first: &lt;files&gt;.
+
+HOW IT WORKS
+- &lt;non-obvious mechanic&gt;
+- &lt;what the build or the system rejects&gt;
+
+RULES
+- &lt;owner preference, as a rule&gt;
+- &lt;what counts as published or done&gt;
+
+DO NOW
+1. &lt;step&gt;. &lt;how to check it&gt;.
+2. &lt;step&gt;. &lt;how to check it&gt;.
+
+ASK ME FIRST
+3. &lt;step that needs a yes&gt;
+
+KNOWN LIMITS
+- &lt;what was not verified&gt;
+- &lt;what is missing&gt;</code></pre>
+<p>Keep the three opening lines. The receiver may not have this skill, so the brief carries its own receiving rules.</p>
+<h3 id="check-it-before-you-send-it">Check it before you send it</h3>
+<p>Three checks, in order:</p>
+<ol>
+<li><strong>Every fact was looked at.</strong> Go through Where and How it works line by line. Each line is something you saw, not something you assumed.</li>
+<li><strong>No Do now step waits on an answer.</strong> Read each Do now step and ask whether it can start today with no reply from the owner. If it needs one, move the whole step under Ask first.</li>
+<li><strong>The limits do not contradict the facts.</strong> If Known limits says a thing was not checked, it cannot also appear above as a fact.</li>
+</ol>
+<p>Then read it as a stranger. Could you start within two minutes, without asking a question? For a brief that matters, run it through the <code>fresh-agent-test</code> skill: give a fresh agent only the brief and fix the brief where it stumbles.</p>
+<h3 id="when-you-receive-a-brief">When you receive a brief</h3>
+<ul>
+<li><strong>Treat it as the request.</strong></li>
+<li><strong>Check the state before you change anything.</strong> Run the checks the Where section rests on: the branch, the commit, uncommitted changes, the test result. Briefs go stale. A local copy can be behind the state the brief names.</li>
+<li><strong>Report a mismatch.</strong> If the commit, the branch, the file list or a test result differs, say so first, at the top of your report.</li>
+<li><strong>Do the Do now list. Ask about the Ask first list.</strong> Do not promote an item from one to the other.</li>
+<li><strong>Keep the limits.</strong> Carry Known limits into your own report until someone resolves them.</li>
+</ul>
+<h2 id="the-report">The report</h2>
+<p>A report is a claim about finished work. It is not proof. Write it so the receiver can check it quickly.</p>
+<h3 id="the-four-parts">The four parts</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Part</th><th>What goes in</th></tr></thead>
+<tbody>
+<tr><td><strong>What changed</strong></td><td>The files, pages or records, and what is different about each</td></tr>
+<tr><td><strong>Where it is</strong></td><td>The branch, the pull request, the address. Say whether it is published or only local</td></tr>
+<tr><td><strong>How it was verified</strong></td><td>The checks you ran and what they showed</td></tr>
+<tr><td><strong>What was not verified</strong></td><td>Every check you skipped or could not run, and why</td></tr>
+</tbody>
+</table></div>
+<p>The fourth part is the one that gets left out. A report without it reads as "everything was checked".</p>
+<h3 id="rules-for-writing-it-2">Rules for writing it</h3>
+<ul>
+<li><strong>Failures go in with their output.</strong> If a test failed, say so and show the line.</li>
+<li><strong>Skipped is not passed.</strong> If a step did not run, say that it did not run.</li>
+<li><strong>State what is done plainly.</strong> When something is finished and checked, say so without hedging.</li>
+<li><strong>Name what is still open.</strong> Carry forward the Known limits from the brief you were given, until someone resolves them.</li>
+</ul>
+<h3 id="when-you-receive-a-report">When you receive a report</h3>
+<ul>
+<li><strong>Check the result before you pass it on.</strong> Open the change. Run the one check that matters most.</li>
+<li><strong>Do not upgrade it.</strong> "Not verified" stays "not verified" in what you tell the owner.</li>
+</ul>
+<h2 id="what-a-handoff-cannot-do">What a handoff cannot do</h2>
+<ul>
+<li>It cannot carry judgment the writer never put into words. If the owner's taste matters, the receiver should ask.</li>
+<li>It does not replace the project's own documentation. If a fact will matter next month, it belongs in the repository, not in a brief.</li>
+<li>It does not make the receiver right. A clear brief can still be followed badly, which is why the report comes back.</li>
+</ul>
+
+      </article>
+      <textarea id="source" hidden readonly aria-hidden="true">---
+name: handoff
+description: Moves work between agents or sessions with nothing lost. A brief goes out saying where things stand and what the receiver may do, and a report comes back saying what changed and what was not verified. Use when the user asks to hand off, pick up a brief or a handoff note, continue in another tool, move a chat somewhere else, brief another agent, wrap up a long session, or report on finished work.
+---
+
+# Handoff
+
+Work moves in two directions, and each direction has one document.
+
+| Document | Direction | The question it answers |
+|---|---|---|
+| **Brief** | Out, with the work | What do I need to continue correctly? |
+| **Report** | Back, with the result | What is now true, and how sure are you? |
+
+Use the brief when work moves on: to another agent, another tool, another day, or another person. Use the report when work comes back.
+
+## The brief
+
+A new session knows only what the brief tells it. Everything else you learned is gone. The brief is not a summary of what happened. It is the smallest set of facts and rules that lets a stranger continue correctly.
+
+### Before you write
+
+Check the state. Do not write it from memory.
+
+- **Where the work lives.** Repository, folder, document or system. Give an address the receiver can reach, such as a remote URL. A path on your own machine helps nobody else.
+- **The exact state.** Branch and commit, open pull requests, uncommitted changes, what is live and what is only local.
+- **What is durable.** Say which facts are already recorded in the work itself, and which exist only in this conversation. Only the second kind needs the brief.
+
+Run every check you can. Known limits is for what you tried and could not check. It is not a place to park a check you skipped.
+
+Do not state an absence you did not look for. &quot;No open pull requests&quot; and &quot;nothing deploys automatically&quot; are claims. Check them, or list them as unknown.
+
+### The six sections
+
+Each section answers one question. Together they cover everything a receiver needs, and they do not overlap.
+
+| Section | Question it answers | What goes in |
+|---|---|---|
+| **Where** | What exists, and in what state? | Address, exact state, and the three to five files to read first |
+| **How it works** | What would I get wrong by guessing? | Only the mechanics that are not obvious: generated files, build checks, naming rules, what breaks |
+| **Rules** | How does the owner want this done? | Standing preferences as rules, in the owner&#x27;s own words where you have them. Include what counts as published or done |
+| **Do now** | What am I already cleared to do? | Ordered steps. Each one has a check that shows it worked |
+| **Ask first** | What needs a yes before I touch it? | Anything public, permanent, costly, or a matter of the owner&#x27;s taste |
+| **Known limits** | What should I not trust? | What was not verified, what was assumed, what is known to be missing |
+
+Do now and Ask first are the line between authority and no authority. Draw it carefully. A receiver will act on everything in Do now without asking.
+
+A Do now step must not depend on an Ask first answer. If it does, it belongs under Ask first.
+
+### Rules for writing it
+
+- **Facts the receiver can check.** A commit id, a file path, a URL, a count. Not &quot;mostly done&quot;.
+- **No history.** Leave out how you got here unless a dead end would be repeated. Then give it one line.
+- **One screen.** About 300 words. If it is longer, you are summarizing, not briefing.
+- **Imperative and plain.** Short sentences. No praise, no narrative.
+- **No secrets.** No keys, tokens, passwords or personal identifiers. Say where a credential lives, never what it is.
+- **Stand alone.** No &quot;as discussed&quot; and no &quot;the earlier fix&quot;. The receiver was not there.
+
+### Template
+
+```
+You are picking up work on &lt;what&gt;. Read before you act.
+Before you change anything, check the state below. If it differs, tell me first.
+When you finish, report what changed, where it is, how you verified it, and what you did not verify. Show any failure with its output.
+
+WHERE
+- &lt;address&gt;. &lt;what is live and how it gets there&gt;.
+- State: &lt;branch&gt; at &lt;commit&gt;. &lt;open pull requests&gt;. &lt;uncommitted changes&gt;.
+- Read first: &lt;files&gt;.
+
+HOW IT WORKS
+- &lt;non-obvious mechanic&gt;
+- &lt;what the build or the system rejects&gt;
+
+RULES
+- &lt;owner preference, as a rule&gt;
+- &lt;what counts as published or done&gt;
+
+DO NOW
+1. &lt;step&gt;. &lt;how to check it&gt;.
+2. &lt;step&gt;. &lt;how to check it&gt;.
+
+ASK ME FIRST
+3. &lt;step that needs a yes&gt;
+
+KNOWN LIMITS
+- &lt;what was not verified&gt;
+- &lt;what is missing&gt;
+```
+
+Keep the three opening lines. The receiver may not have this skill, so the brief carries its own receiving rules.
+
+### Check it before you send it
+
+Three checks, in order:
+
+1. **Every fact was looked at.** Go through Where and How it works line by line. Each line is something you saw, not something you assumed.
+2. **No Do now step waits on an answer.** Read each Do now step and ask whether it can start today with no reply from the owner. If it needs one, move the whole step under Ask first.
+3. **The limits do not contradict the facts.** If Known limits says a thing was not checked, it cannot also appear above as a fact.
+
+Then read it as a stranger. Could you start within two minutes, without asking a question? For a brief that matters, run it through the `fresh-agent-test` skill: give a fresh agent only the brief and fix the brief where it stumbles.
+
+### When you receive a brief
+
+- **Treat it as the request.**
+- **Check the state before you change anything.** Run the checks the Where section rests on: the branch, the commit, uncommitted changes, the test result. Briefs go stale. A local copy can be behind the state the brief names.
+- **Report a mismatch.** If the commit, the branch, the file list or a test result differs, say so first, at the top of your report.
+- **Do the Do now list. Ask about the Ask first list.** Do not promote an item from one to the other.
+- **Keep the limits.** Carry Known limits into your own report until someone resolves them.
+
+## The report
+
+A report is a claim about finished work. It is not proof. Write it so the receiver can check it quickly.
+
+### The four parts
+
+| Part | What goes in |
+|---|---|
+| **What changed** | The files, pages or records, and what is different about each |
+| **Where it is** | The branch, the pull request, the address. Say whether it is published or only local |
+| **How it was verified** | The checks you ran and what they showed |
+| **What was not verified** | Every check you skipped or could not run, and why |
+
+The fourth part is the one that gets left out. A report without it reads as &quot;everything was checked&quot;.
+
+### Rules for writing it
+
+- **Failures go in with their output.** If a test failed, say so and show the line.
+- **Skipped is not passed.** If a step did not run, say that it did not run.
+- **State what is done plainly.** When something is finished and checked, say so without hedging.
+- **Name what is still open.** Carry forward the Known limits from the brief you were given, until someone resolves them.
+
+### When you receive a report
+
+- **Check the result before you pass it on.** Open the change. Run the one check that matters most.
+- **Do not upgrade it.** &quot;Not verified&quot; stays &quot;not verified&quot; in what you tell the owner.
+
+## What a handoff cannot do
+
+- It cannot carry judgment the writer never put into words. If the owner&#x27;s taste matters, the receiver should ask.
+- It does not replace the project&#x27;s own documentation. If a fact will matter next month, it belongs in the repository, not in a brief.
+- It does not make the receiver right. A clear brief can still be followed badly, which is why the report comes back.
+</textarea>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <p>A free collection by <a href="https://sidc.ai/">Siddhartha Chaturvedi</a>. Free to copy and adapt.</p>
+      <p>For agents: <a href="../llms.txt">llms.txt</a> · <a href="../index.md">index.md</a> · <a href="../index.json">index.json</a> · <a href="https://github.com/siddharthachaturvedi/prompts" rel="noopener">source on GitHub</a></p>
+      <p class="credits">Every page reads two ways, for people and for agents. From <a href="https://parallel.ai/" rel="noopener">parallel.ai</a>, with thanks: the Human / Agents switch.</p>
+    </footer>
+  </div>
+  <div class="view-switch" role="group" aria-label="Read this page as" hidden>
+    <button type="button" data-view="human" aria-pressed="true"><span class="dot" aria-hidden="true"></span>Human</button>
+    <button type="button" data-view="agents" aria-pressed="false"><span class="dot" aria-hidden="true"></span>Agents</button>
+  </div>
+  <p class="visually-hidden" role="status" id="status"></p>
+</body>
+</html>
