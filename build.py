@@ -177,11 +177,26 @@ def local_links(markdown):
 MEGASKILL = "megaskill"
 MEGASKILL_PARTS = ["full-context-backbone", "handoff", "fresh-agent-test", "claims-audit", "plainspoken", "grooming"]
 
+# A part's reference files point their reader at "this skill's `SKILL.md`". Inside the
+# megaskill that file is saved as README.md, so the copy has to say so.
+OWN_SKILL_FILE = "this skill's `SKILL.md`"
+
+
+def part_copy(rel, data):
+    """The bytes a part's file is saved with inside the megaskill: SKILL.md is renamed
+    README.md, so pointers to it, in prose or as a relative link, are renamed too."""
+    if not rel.endswith(TEXT_FILES):
+        return data
+    text = data.decode("utf-8").replace(OWN_SKILL_FILE, "this skill's `README.md`")
+    text = re.sub(r"\]\(((?:\.\./)*)SKILL\.md(#[^)\s]*)?\)",
+                  lambda m: f"]({m.group(1)}README.md{m.group(2) or ''})", text)
+    return text.encode("utf-8")
+
 
 def sync_megaskill(base_dir):
     """Copy the latest of each part into skills/megaskill/parts/. Each SKILL.md is saved as
-    README.md, so no agent loads a copy as a second skill. Files that no part has any more are
-    reported, never deleted."""
+    README.md, so no agent loads a copy as a second skill, and pointers to it are renamed to
+    match. Files that no part has any more are reported, never deleted."""
     parts_dir = os.path.join(base_dir, SKILLS_DIR, MEGASKILL, "parts")
     wanted = {}
     for name in MEGASKILL_PARTS:
@@ -193,7 +208,7 @@ def sync_megaskill(base_dir):
                     continue
                 rel = os.path.relpath(os.path.join(root, filename), source).replace(os.sep, "/")
                 with open(os.path.join(root, filename), "rb") as f:
-                    wanted[f"{name}/{'README.md' if rel == 'SKILL.md' else rel}"] = f.read()
+                    wanted[f"{name}/{'README.md' if rel == 'SKILL.md' else rel}"] = part_copy(rel, f.read())
     present = set()
     for root, _, names in os.walk(parts_dir):
         for filename in names:
@@ -214,6 +229,9 @@ def sync_megaskill(base_dir):
         with open(path, "wb") as f:
             f.write(data)
         changed += 1
+    stale = [rel for rel, data in wanted.items() if rel.endswith(TEXT_FILES)
+             and (OWN_SKILL_FILE.encode() in data or re.search(rb"\]\((?:\.\./)*SKILL\.md[#)]", data))]
+    assert not stale, f"megaskill parts still point at SKILL.md: {stale}"
     print(f"Synced megaskill parts ({len(wanted)} files, {changed} updated)")
 
 
@@ -224,6 +242,8 @@ def load_skills(base_dir):
     group_rank = {name: i for i, (name, _) in enumerate(SKILL_GROUPS)}
 
     for slug in sorted(os.listdir(skills_dir)):
+        if slug in SKILL_FOLDS:
+            continue  # an old address kept working by write_legacy_skills, not a skill of its own
         skill_dir = os.path.join(skills_dir, slug)
         filepath = os.path.join(skill_dir, "SKILL.md")
         if not os.path.isfile(filepath):
@@ -420,15 +440,58 @@ def write_skills_forward(base_dir, links):
     print("Wrote skills/index.html (forwards old links)")
 
 
+def legacy_skill(old, slug, path, source):
+    """The file kept at skills/<old>/SKILL.md for a skill folded into <slug>: a valid skill under
+    its old name, holding a generated copy of the text that replaced it, with every relative
+    link made absolute because the copy does not sit beside the files it names."""
+    fields, body = parse_frontmatter(source)
+    base = f"{SITE_URL}/{SKILLS_DIR}/{slug}"
+    here = os.path.dirname(path)
+
+    def absolute(m):
+        target = m.group(1)
+        if re.match(r"^(https?:|mailto:|#)", target):
+            return m.group(0)
+        file, _, anchor = target.partition("#")
+        url = f"{base}/{os.path.normpath(os.path.join(here, file)).replace(os.sep, '/')}"
+        return f"]({url}{'#' + anchor if anchor else ''})"
+
+    body = re.sub(r"\]\(([^)\s]+)\)", absolute, body)
+    body = body.replace(OWN_SKILL_FILE, f"the {slug} skill's [`SKILL.md`]({base}/SKILL.md)")
+    what = fields.get("description") or first_sentence(re.sub(r"^#.*\n+", "", body).strip())
+    description = f"Moved into {slug}, which replaces it. {what}".replace('"', "'")
+    return (f'---\nname: {old}\ndescription: "{description}"\n---\n\n'
+            f"> **Moved.** This skill is now part of [{slug}]({base}/SKILL.md). This file is a generated copy of "
+            f"[`{SKILLS_DIR}/{slug}/{path}`]({base}/{path}), kept so links to its old address keep working. "
+            f"To install the current version, use {base}/SKILL.md or {SITE_URL}/{SKILLS_DIR}/install.md.\n\n"
+            f"{body}\n")
+
+
+def write_legacy_skills(base_dir):
+    """Keep every old skill address working on any host and on GitHub, not only where the host
+    honours _redirects: skills/<old>/SKILL.md holds a generated copy of the text that replaced it.
+    load_skills skips these folders, so they are never listed, zipped or installed."""
+    for old, (slug, path) in SKILL_FOLDS.items():
+        with open(os.path.join(base_dir, SKILLS_DIR, slug, path), 'r', encoding='utf-8') as f:
+            text = legacy_skill(old, slug, path, f.read())
+        folder = os.path.join(base_dir, SKILLS_DIR, old)
+        extra = sorted(n for n in os.listdir(folder) if n != "SKILL.md" and not n.startswith(".")) if os.path.isdir(folder) else []
+        if extra:
+            raise SystemExit(f"skills/{old}/ is an old address and should hold only SKILL.md. Move these out: {extra}")
+        os.makedirs(folder, exist_ok=True)
+        with open(os.path.join(folder, "SKILL.md"), 'w', encoding='utf-8') as f:
+            f.write(text)
+    print(f"Wrote {len(SKILL_FOLDS)} old skill addresses")
+
+
 def write_redirects(base_dir):
-    """Netlify _redirects: an old raw link to a skill that was folded into another goes to the
-    file its text lives in now. Anything else under the old folder goes to the new skill."""
+    """Netlify _redirects. Each old skill's SKILL.md is a real file (write_legacy_skills), which a
+    host serves before any redirect, so these rules only catch other paths under an old folder."""
     lines = ["# Generated by build.py.",
              "# The Markdown form of the main page, at a short address.",
              "/ai  /index.md  301",
-             "# Skills folded into another skill send old links to where their text lives now."]
+             "# Old skill folders: SKILL.md is a real file there. Anything else goes to the skill that replaced it."]
     for old, (slug, path) in SKILL_FOLDS.items():
-        lines.append(f"/{SKILLS_DIR}/{old}/SKILL.md  /{SKILLS_DIR}/{slug}/{path}  301")
         lines.append(f"/{SKILLS_DIR}/{old}/*  /{SKILLS_DIR}/{slug}/SKILL.md  301")
     with open(os.path.join(base_dir, "_redirects"), 'w', encoding='utf-8') as f:
         f.write("\n".join(lines) + "\n")
@@ -1190,6 +1253,7 @@ def build_site():
     write_install_guide(base_dir, skills)
     links = old_links(skills, prompts)
     write_skills_forward(base_dir, links)
+    write_legacy_skills(base_dir)
     write_redirects(base_dir)
 
     description = (f"A free collection by Siddhartha Chaturvedi: {len(skills)} agent skills in {len(SKILL_GROUPS)} groups, "

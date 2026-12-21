@@ -1,6 +1,6 @@
 # Mistral Vibe card
 
-The card for Mistral Vibe in the full context backbone. The method, its six layers and the eight-point card contract are in this skill's `SKILL.md`. This file supplies only what is specific to Mistral Vibe.
+The card for Mistral Vibe in the full context backbone. The method, its six layers and the eight-point card contract are in this skill's `README.md`. This file supplies only what is specific to Mistral Vibe.
 
 **Verified on** vibe 3.1.2, November 2026, in a working three-agent workspace. Vibe checked this card itself. Tools change. On your own version, check the commands against `vibe --help`, the settings against `vibe config schema`, and the paths by looking at them. Correct this card where it differs, and say what you could not check.
 

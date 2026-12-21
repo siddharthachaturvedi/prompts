@@ -1,6 +1,6 @@
 # Confluence
 
-The Confluence guide for the grooming skill. Follow the workflow in this skill's `SKILL.md` and judge every page on its three axes. This file supplies only what is specific to Confluence, reached through the Atlassian Rovo v2 MCP.
+The Confluence guide for the grooming skill. Follow the workflow in this skill's `README.md` and judge every page on its three axes. This file supplies only what is specific to Confluence, reached through the Atlassian Rovo v2 MCP.
 
 ## Scope unit
 

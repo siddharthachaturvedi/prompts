@@ -1,6 +1,6 @@
 # Prompt library in git
 
-The guide for a library of prompts kept as files in a git repository. Follow the workflow in this skill's `SKILL.md`. This file supplies only what is specific to a prompt library in git: finding prompts that drifted from their name or credit, content that past rewrites dropped, real duplicates and shared boilerplate, then refreshing, merging or retiring them through a pull request.
+The guide for a library of prompts kept as files in a git repository. Follow the workflow in this skill's `README.md`. This file supplies only what is specific to a prompt library in git: finding prompts that drifted from their name or credit, content that past rewrites dropped, real duplicates and shared boilerplate, then refreshing, merging or retiring them through a pull request.
 
 ## Scope unit
 

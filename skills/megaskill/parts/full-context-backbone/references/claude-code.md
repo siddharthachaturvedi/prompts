@@ -1,6 +1,6 @@
 # Claude Code card
 
-The card for Claude Code in the full context backbone. The method, its six layers and the eight-point card contract are in this skill's `SKILL.md`. This file supplies only what is specific to Claude Code.
+The card for Claude Code in the full context backbone. The method, its six layers and the eight-point card contract are in this skill's `README.md`. This file supplies only what is specific to Claude Code.
 
 **Verified on** Claude Code 2.1.112, November 2026, in a working three-agent workspace. Tools change. On your own version, check the commands against `claude --help`, and the paths by looking at them. Correct this card where it differs, and say what you could not check.
 
