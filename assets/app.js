@@ -1,12 +1,13 @@
 /* prompts.sidc.ai
-   Every page is plain HTML written by build.py. This adds what HTML cannot do alone: Copy,
-   the Open in a chat links, the Human / Agents switch, and opening a skill's file when a
-   link points at it. */
+   Every page is plain HTML written by build.py. This adds Copy, Open in a chat,
+   the Human / Agents switch, live collection filtering, wayfinder scrollspy,
+   mobile menu dismissal, and opening a skill's supporting file when linked. */
 (() => {
   'use strict';
 
   const status = document.getElementById('status');
   const say = text => {
+    if (!status) return;
     status.textContent = '';
     setTimeout(() => { status.textContent = text; }, 50);
   };
@@ -36,7 +37,6 @@
     return el.tagName === 'TEXTAREA' ? el.value : el.textContent;
   };
 
-  // Copy: the button says so for a moment, and a screen reader hears it.
   document.querySelectorAll('[data-copy]').forEach(button => {
     button.addEventListener('click', async () => {
       const ok = await copyText(textOf(button.dataset.copy));
@@ -49,8 +49,6 @@
     });
   });
 
-  // Open in a chat: the text goes in the address where the chat reads it, and is copied
-  // first, so it is there to paste where the chat does not. A very long text goes by copy only.
   const LONGEST = 6000;
   document.querySelectorAll('.open-in').forEach(menu => {
     const text = textOf(menu.dataset.text);
@@ -65,20 +63,23 @@
     });
   });
 
-  // One menu open at a time; a click elsewhere or Escape closes it.
+  // Dismiss open menus (Open in a chat + mobile site-menu) on outside click or Escape.
   document.addEventListener('click', e => {
-    document.querySelectorAll('.open-in[open]').forEach(menu => { if (!menu.contains(e.target)) menu.open = false; });
+    document.querySelectorAll('.open-in[open], .site-menu[open]').forEach(menu => {
+      if (!menu.contains(e.target)) menu.open = false;
+      else if (menu.classList.contains('site-menu') && e.target.closest('a')) menu.open = false;
+    });
   });
   document.addEventListener('keydown', e => {
     if (e.key !== 'Escape') return;
-    document.querySelectorAll('.open-in[open]').forEach(menu => {
+    document.querySelectorAll('.open-in[open], .site-menu[open]').forEach(menu => {
       menu.open = false;
-      menu.querySelector('summary').focus();
+      const sum = menu.querySelector('summary');
+      if (sum) sum.focus();
     });
   });
 
-  // Human / Agents, borrowed from parallel.ai (credited in the footer). Agents shows the Markdown file this page names in its
-  // <link rel="alternate">: what an agent reads at this address. The choice lasts for the visit.
+  // Human / Agents view switcher.
   const root = document.documentElement;
   const main = document.getElementById('main');
   const switcher = document.querySelector('.view-switch');
@@ -102,7 +103,6 @@
     parent.append(text.slice(last));
   }
 
-  // Tint the Markdown without changing a character of it. Text goes in as text, never as HTML.
   function paint(pre, text) {
     const lines = text.replace(/\n$/, '').split('\n');
     let front = lines[0] === '---';
@@ -187,14 +187,20 @@
     if (agents && !agentView) buildAgentView();
     if (agents) root.dataset.view = 'agents';
     else delete root.dataset.view;
-    switcher.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === view)));
+    if (switcher) {
+      switcher.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === view)));
+    }
     if (themeColor) themeColor.content = agents ? '#121917' : paperColor;
     if (remember) {
-      try { sessionStorage.setItem('prompts-view', view); } catch { /* storage off: the choice lasts for this page */ }
+      try { sessionStorage.setItem('prompts-view', view); } catch { /* storage off */ }
     }
   }
 
   if (switcher && source && main) {
+    // If arriving via an anchor (#skills, #prompts, #file-...), ensure human view is visible.
+    if (location.hash.length > 1 && isAgents()) {
+      setView('human', true);
+    }
     switcher.addEventListener('click', e => {
       const button = e.target.closest('button[data-view]');
       if (!button || (isAgents() ? 'agents' : 'human') === button.dataset.view) return;
@@ -202,11 +208,13 @@
       window.scrollTo({ top: 0, behavior: 'instant' });
       say(isAgents() ? 'Now showing the Agents view' : 'Now showing the Human view');
     });
-    // A link to a place on the human page brings the human page back.
+    // Any anchor link targeting a section on this site switches back to Human view (including cross-page ../#skills).
     document.addEventListener('click', e => {
       const link = e.target.closest('a[href*="#"]');
       if (!link || !isAgents() || link.closest('.agent-view')) return;
-      if (link.pathname === location.pathname && link.hash.length > 1) setView('human', true);
+      if (link.origin === location.origin && link.hash.length > 1) {
+        setView('human', true);
+      }
     });
     switcher.hidden = false;
     setView(isAgents() ? 'agents' : 'human', false);
@@ -214,7 +222,7 @@
     delete root.dataset.view;
   }
 
-  // A link to one of a skill's files (#file-...) opens that file.
+  // Open a skill's supporting file (#file-...) when linked.
   function openTarget() {
     let id = location.hash.slice(1);
     try { id = decodeURIComponent(id); } catch { return; }
@@ -227,4 +235,84 @@
   }
   window.addEventListener('hashchange', openTarget);
   openTarget();
+
+  // Instant collection filter on the main page.
+  const filterInput = document.getElementById('filter-input');
+  const filterCount = document.getElementById('filter-count');
+  const filterEmpty = document.getElementById('filter-empty');
+  if (filterInput) {
+    const allRows = Array.from(document.querySelectorAll('.row[data-search]'));
+    const buckets = Array.from(document.querySelectorAll('.group, .move'));
+    const sections = Array.from(document.querySelectorAll('.catalog-body > .section'));
+    const defaultLabel = filterCount ? filterCount.textContent : '';
+
+    const applyFilter = () => {
+      const terms = filterInput.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+      if (!terms.length) {
+        allRows.forEach(r => { r.hidden = false; });
+        buckets.forEach(b => { b.hidden = false; });
+        sections.forEach(s => { s.hidden = false; });
+        if (filterEmpty) filterEmpty.hidden = true;
+        if (filterCount) filterCount.textContent = defaultLabel;
+        return;
+      }
+      let shown = 0;
+      allRows.forEach(r => {
+        const hay = r.dataset.search || '';
+        const match = terms.every(t => hay.includes(t));
+        r.hidden = !match;
+        if (match) shown++;
+      });
+      buckets.forEach(b => {
+        b.hidden = !b.querySelector('.row:not([hidden])');
+      });
+      sections.forEach(s => {
+        s.hidden = !s.querySelector('.row:not([hidden])');
+      });
+      if (filterEmpty) filterEmpty.hidden = shown > 0;
+      if (filterCount) filterCount.textContent = `${shown} of ${allRows.length} matching`;
+    };
+
+    filterInput.addEventListener('input', applyFilter);
+    filterInput.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && filterInput.value) {
+        filterInput.value = '';
+        applyFilter();
+        e.stopPropagation();
+      }
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === '/' && document.activeElement !== filterInput && !/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName || '')) {
+        e.preventDefault();
+        filterInput.focus();
+      }
+    });
+  }
+
+  // Scrollspy for the wayfinder rail on desktop.
+  const wayLinks = Array.from(document.querySelectorAll('.wayfinder-list a[href^="#"]'));
+  if (wayLinks.length && 'IntersectionObserver' in window) {
+    const byId = new Map(wayLinks.map(a => [a.getAttribute('href').slice(1), a]));
+    const obs = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        const link = byId.get(entry.target.id);
+        if (!link) return;
+        wayLinks.forEach(a => a.classList.toggle('is-active', a === link));
+      });
+    }, { rootMargin: '-18% 0px -70% 0px' });
+    byId.forEach((_, id) => {
+      const el = document.getElementById(id);
+      if (el) obs.observe(el);
+    });
+  }
+
+  // Local preview convenience: route sidc.ai nav links to localhost:3000 when running locally.
+  if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') {
+    const localHome = `${location.protocol}//${location.hostname}:3000`;
+    document.querySelectorAll('a[href^="https://sidc.ai"]').forEach(a => {
+      if (a.hasAttribute('data-chat')) return;
+      a.href = a.getAttribute('href').replace('https://sidc.ai', localHome);
+    });
+  }
 })();

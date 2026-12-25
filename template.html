@@ -13,9 +13,10 @@
   <meta property="og:site_name" content="prompts.sidc.ai">
   <meta name="twitter:card" content="summary">
   <meta name="theme-color" content="#f4f1ea">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2216%22%20r%3D%2210%22%20fill%3D%22%2324543d%22%2F%3E%3C%2Fsvg%3E">
   {{ ALTERNATES }}
   {{ HEAD_SCRIPT }}
-  <script>try{if(sessionStorage.getItem("prompts-view")==="agents")document.documentElement.dataset.view="agents"}catch(e){}</script>
+  <script>try{if(!location.hash&&sessionStorage.getItem("prompts-view")==="agents")document.documentElement.dataset.view="agents"}catch(e){}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="{{ FONTS_URL }}" rel="stylesheet">
@@ -24,20 +25,40 @@
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
-  <div class="page">
-    <header class="site-header">
-      <div class="header-inner">
-        <span class="brand-wrap">
-          <a class="brand" href="https://sidc.ai/">sidc.ai</a><span class="brand-sep" aria-hidden="true">/</span><a class="brand-page" href="{{ HOME }}">prompts</a>
-        </span>
-        <nav class="site-nav" aria-label="Primary">
-          <a href="{{ HOME }}#skills">Skills</a>
-          <a href="{{ HOME }}#prompts">Prompts</a>
-          <a href="https://github.com/siddharthachaturvedi/prompts" rel="noopener">GitHub</a>
-        </nav>
+  <header class="site-header">
+    <nav class="header-inner" aria-label="Site">
+      <span class="brand-wrap">
+        <a class="brand" href="https://sidc.ai/"><span class="brand-dot" aria-hidden="true"></span><span>sidc.ai</span></a>
+        <span class="brand-sep" aria-hidden="true">/</span>
+        <a class="brand-page" href="{{ HOME }}">Skills &amp; prompts</a>
+      </span>
+      <div class="site-nav">
+        <a href="{{ HOME }}#skills">Skills</a>
+        <a href="{{ HOME }}#prompts">Prompts</a>
+        <span class="nav-div" aria-hidden="true"></span>
+        <a href="https://sidc.ai/crucible/">Crucible</a>
+        <a href="https://sidc.ai/#artifacts">Artifacts</a>
+        <a href="https://sidc.ai/doodles/">Doodles</a>
+        <a href="https://sidc.ai/resume/">Resume</a>
+        <a href="https://github.com/siddharthachaturvedi/prompts" rel="noopener">GitHub</a>
       </div>
-    </header>
+      <details class="site-menu">
+        <summary>Menu</summary>
+        <div class="site-menu__drawer">
+          <a href="{{ HOME }}#skills">Skills (7)</a>
+          <a href="{{ HOME }}#prompts">Prompts (42)</a>
+          <a href="https://sidc.ai/">sidc.ai Home</a>
+          <a href="https://sidc.ai/crucible/">Crucible</a>
+          <a href="https://sidc.ai/#artifacts">Artifacts</a>
+          <a href="https://sidc.ai/doodles/">Doodles</a>
+          <a href="https://sidc.ai/resume/">Resume</a>
+          <a href="https://github.com/siddharthachaturvedi/prompts" rel="noopener">GitHub</a>
+        </div>
+      </details>
+    </nav>
+  </header>
 
+  <div class="page">
     <main id="main">
       <div class="human-view">
 {{ MAIN }}
@@ -45,8 +66,13 @@
     </main>
 
     <footer class="site-footer">
-      <p>A free collection by <a href="https://sidc.ai/">Siddhartha Chaturvedi</a>. Free to copy and adapt.</p>
-      <p>For agents: <a href="{{ HOME }}llms.txt">llms.txt</a> · <a href="{{ HOME }}index.md">index.md</a> · <a href="{{ HOME }}index.json">index.json</a> · <a href="https://github.com/siddharthachaturvedi/prompts" rel="noopener">source on GitHub</a></p>
+      <div class="footer-row">
+        <div>
+          <p>A free collection by <a href="https://sidc.ai/">Siddhartha Chaturvedi</a>. MIT licensed; free to copy and adapt.</p>
+          <p>For agents: <a href="{{ HOME }}llms.txt">llms.txt</a> · <a href="{{ HOME }}index.md">index.md</a> · <a href="{{ HOME }}index.json">index.json</a> · <a href="https://github.com/siddharthachaturvedi/prompts" rel="noopener">source on GitHub</a></p>
+        </div>
+        <p class="footer-nav"><a href="https://sidc.ai/crucible/">Crucible</a> · <a href="https://sidc.ai/#artifacts">Artifacts</a> · <a href="https://sidc.ai/doodles/">Doodles</a> · <a href="https://sidc.ai/resume/">Resume</a> · <a href="https://sidc.ai/#contact">Contact</a></p>
+      </div>
       <p class="credits">Every page reads two ways, for people and for agents. From <a href="https://parallel.ai/" rel="noopener">parallel.ai</a>, with thanks: the Human / Agents switch.</p>
     </footer>
   </div>

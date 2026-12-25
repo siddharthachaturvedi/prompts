@@ -13,34 +13,56 @@
   <meta property="og:site_name" content="prompts.sidc.ai">
   <meta name="twitter:card" content="summary">
   <meta name="theme-color" content="#f4f1ea">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2216%22%20r%3D%2210%22%20fill%3D%22%2324543d%22%2F%3E%3C%2Fsvg%3E">
   <link rel="alternate" type="text/markdown" href="megaskill/SKILL.md" title="This skill as Markdown">
   
-  <script>try{if(sessionStorage.getItem("prompts-view")==="agents")document.documentElement.dataset.view="agents"}catch(e){}</script>
+  <script>try{if(!location.hash&&sessionStorage.getItem("prompts-view")==="agents")document.documentElement.dataset.view="agents"}catch(e){}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&amp;family=Space+Grotesk:wght@500;600&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../assets/site.css?v=c028c1d47f">
-  <script src="../assets/app.js?v=26292fcace" defer></script>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&amp;family=Public+Sans:ital,wght@0,400..700;1,400..600&amp;family=Space+Grotesk:wght@400..700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/site.css?v=5b3197090a">
+  <script src="../assets/app.js?v=15592511ee" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
-  <div class="page">
-    <header class="site-header">
-      <div class="header-inner">
-        <span class="brand-wrap">
-          <a class="brand" href="https://sidc.ai/">sidc.ai</a><span class="brand-sep" aria-hidden="true">/</span><a class="brand-page" href="../">prompts</a>
-        </span>
-        <nav class="site-nav" aria-label="Primary">
-          <a href="../#skills">Skills</a>
-          <a href="../#prompts">Prompts</a>
-          <a href="https://github.com/siddharthachaturvedi/prompts" rel="noopener">GitHub</a>
-        </nav>
+  <header class="site-header">
+    <nav class="header-inner" aria-label="Site">
+      <span class="brand-wrap">
+        <a class="brand" href="https://sidc.ai/"><span class="brand-dot" aria-hidden="true"></span><span>sidc.ai</span></a>
+        <span class="brand-sep" aria-hidden="true">/</span>
+        <a class="brand-page" href="../">Skills &amp; prompts</a>
+      </span>
+      <div class="site-nav">
+        <a href="../#skills">Skills</a>
+        <a href="../#prompts">Prompts</a>
+        <span class="nav-div" aria-hidden="true"></span>
+        <a href="https://sidc.ai/crucible/">Crucible</a>
+        <a href="https://sidc.ai/#artifacts">Artifacts</a>
+        <a href="https://sidc.ai/doodles/">Doodles</a>
+        <a href="https://sidc.ai/resume/">Resume</a>
+        <a href="https://github.com/siddharthachaturvedi/prompts" rel="noopener">GitHub</a>
       </div>
-    </header>
+      <details class="site-menu">
+        <summary>Menu</summary>
+        <div class="site-menu__drawer">
+          <a href="../#skills">Skills (7)</a>
+          <a href="../#prompts">Prompts (42)</a>
+          <a href="https://sidc.ai/">sidc.ai Home</a>
+          <a href="https://sidc.ai/crucible/">Crucible</a>
+          <a href="https://sidc.ai/#artifacts">Artifacts</a>
+          <a href="https://sidc.ai/doodles/">Doodles</a>
+          <a href="https://sidc.ai/resume/">Resume</a>
+          <a href="https://github.com/siddharthachaturvedi/prompts" rel="noopener">GitHub</a>
+        </div>
+      </details>
+    </nav>
+  </header>
 
+  <div class="page">
     <main id="main">
       <div class="human-view">
-      <nav class="crumbs" aria-label="Breadcrumb"><a href="../#skills">All skills</a></nav>
+      <div class="item-shell">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="../#skills">All skills</a> <span aria-hidden="true">/</span> <a href="../#group-all-in-one">All in one</a></nav>
 
       <header class="item-head">
         <p class="kicker">Skill · All in one</p>
@@ -143,10 +165,6 @@
         <details class="file-panel" id="file-parts-claims-audit-readme-md">
           <summary><code>parts/claims-audit/README.md</code><a class="file-raw" href="megaskill/parts/claims-audit/README.md" aria-label="parts/claims-audit/README.md, raw file">Raw</a></summary>
           <div class="file-body">
-<hr>
-<p>name: claims-audit
-description: Checks each claim in a CV, bio, website or pitch against a public source, then words it by what the source supports, such as employee, contributor, interviewee or team award. Use when the user asks to verify a bio, add credentials or logos, write an About page, reconcile several versions of a résumé, or decide what is safe to say publicly.</p>
-<hr>
 <h3 id="claims-audit">Claims audit</h3>
 <p>A claim becomes more credible when it is named accurately. "Contributor to the report" beats "author of the report" if contributor is what the record shows. A reader who finds one inflated line discounts every other line.</p>
 <p>This skill checks claims one at a time, then proposes the smallest true wording for each. It changes nothing public until the owner says so.</p>
@@ -238,10 +256,6 @@ description: Checks each claim in a CV, bio, website or pitch against a public s
         <details class="file-panel" id="file-parts-fresh-agent-test-readme-md">
           <summary><code>parts/fresh-agent-test/README.md</code><a class="file-raw" href="megaskill/parts/fresh-agent-test/README.md" aria-label="parts/fresh-agent-test/README.md, raw file">Raw</a></summary>
           <div class="file-body">
-<hr>
-<p>name: fresh-agent-test
-description: Tests any written instruction (a skill, a prompt, an install guide, a handoff brief) by giving it to a fresh agent that knows nothing else, then fixes the instruction where the agent stumbles. Use when the user asks whether a prompt or skill works, before publishing instructions for other people or agents, or after editing them.</p>
-<hr>
 <h3 id="fresh-agent-test">Fresh agent test</h3>
 <p>You cannot proofread your own instructions. You know what you meant, so you read what you meant. A fresh agent knows only the words. Where it stumbles, the words are wrong.</p>
 <p>This is the test. Hand the instruction to an agent with no other context. Watch what it does. Fix the instruction. Run it again.</p>
@@ -309,10 +323,6 @@ description: Tests any written instruction (a skill, a prompt, an install guide,
         <details class="file-panel" id="file-parts-full-context-backbone-readme-md">
           <summary><code>parts/full-context-backbone/README.md</code><a class="file-raw" href="megaskill/parts/full-context-backbone/README.md" aria-label="parts/full-context-backbone/README.md, raw file">Raw</a></summary>
           <div class="file-body">
-<hr>
-<p>name: full-context-backbone
-description: The standing setup that gives every agent full context before it acts. It covers whose word counts, where things are, what is true now, what is already known, who else is working, and how work moves. Ships with verified cards for Claude Code, Codex and Mistral Vibe. Use when the user runs more than one agent or more than one tool, asks how agents should share context or coordinate, wants a shared instruction file set up, keeps re-explaining the same things to each new session, or brings Claude Code, Codex or Vibe into a shared workspace.</p>
-<hr>
 <h3 id="full-context-backbone">Full context backbone</h3>
 <p>An agent goes wrong when it has to guess. It obeys a stray note because nobody told it whose word counts. It edits the wrong copy because nobody told it where things are. It repeats a mistake the last session already paid for.</p>
 <p>The backbone removes the guessing. It is six small things the owner keeps in fixed places. Each answers one question an agent has at the start of any task. Together they are the full context. Nothing here is code. It works for one agent across many sessions, and for several agents at once.</p>
@@ -664,10 +674,6 @@ description: The standing setup that gives every agent full context before it ac
         <details class="file-panel" id="file-parts-grooming-readme-md">
           <summary><code>parts/grooming/README.md</code><a class="file-raw" href="megaskill/parts/grooming/README.md" aria-label="parts/grooming/README.md, raw file">Raw</a></summary>
           <div class="file-body">
-<hr>
-<p>name: grooming
-description: Grooms any body of content, such as a wiki or Confluence space, a prompt library in git, a backlog, a drive or a set of repos. Judges every item on three separate axes (semantic, temporal, importance), moves durable knowledge to one home, then retires the rest reversibly with a ledger. Ships with guides for Confluence through the Atlassian Rovo MCP and for a prompt library kept in git. Use whenever the user asks to groom, clean up, tidy, declutter, distill, consolidate, dedupe, prune, audit, rebuild, retire or archive a collection, a Confluence space, a prompts repo or a set of system prompts, asks what is stale, duplicated or dead in one, or wants cleaner knowledge for Rovo or other AI assistants, even if they never say the word archive.</p>
-<hr>
 <h3 id="grooming">Grooming</h3>
 <p>Grooming is three questions asked of every item in a collection, then one decision. Most cleanups fail because they ask one question - usually "how old is it?" - and treat the answer as the decision.</p>
 <p>The method knows nothing about any particular system. A <strong>system guide</strong> supplies that: how to list items, what evidence exists, how to retire something reversibly. Two guides ship with this skill:</p>
@@ -961,10 +967,6 @@ description: Grooms any body of content, such as a wiki or Confluence space, a p
         <details class="file-panel" id="file-parts-handoff-readme-md">
           <summary><code>parts/handoff/README.md</code><a class="file-raw" href="megaskill/parts/handoff/README.md" aria-label="parts/handoff/README.md, raw file">Raw</a></summary>
           <div class="file-body">
-<hr>
-<p>name: handoff
-description: Moves work between agents or sessions with nothing lost. A brief goes out saying where things stand and what the receiver may do, and a report comes back saying what changed and what was not verified. Use when the user asks to hand off, pick up a brief or a handoff note, continue in another tool, move a chat somewhere else, brief another agent, wrap up a long session, or report on finished work.</p>
-<hr>
 <h3 id="handoff">Handoff</h3>
 <p>Work moves in two directions, and each direction has one document.</p>
 <div class="table-wrap"><table>
@@ -1091,10 +1093,6 @@ KNOWN LIMITS
         <details class="file-panel" id="file-parts-plainspoken-readme-md">
           <summary><code>parts/plainspoken/README.md</code><a class="file-raw" href="megaskill/parts/plainspoken/README.md" aria-label="parts/plainspoken/README.md, raw file">Raw</a></summary>
           <div class="file-body">
-<hr>
-<p>name: plainspoken
-description: "Write and explain in clear, natural language while preserving depth, evidence, and the writer's voice. Use for plainspoken requests, simplifying dense explanations, reducing reading effort, helping an overwhelmed reader start, or editing stiff and formulaic prose. Suitable for thoughtful conversation, essays, practical guidance, and work updates."</p>
-<hr>
 <h3 id="plainspoken">Plainspoken</h3>
 <p>Make the thought easy to enter and worth staying with. Spend the reader's attention on meaning.</p>
 <h4 id="start-with-the-reader-s-purpose">Start with the reader's purpose</h4>
@@ -1412,6 +1410,7 @@ description: "Write and explain in clear, natural language while preserving dept
         </details>
         </section>
       </article>
+      <nav class="item-pager" aria-label="Adjacent items"><span></span><a class="pager-link pager-next" href="full-context-backbone.html"><span class="pager-dir">Next · Coordinate &rarr;</span><strong>Full context backbone</strong></a></nav>
       <textarea id="source" hidden readonly aria-hidden="true">---
 name: megaskill
 description: Sets up and tunes a person&#x27;s whole agent system in one pass. Every agent gets full context, work moves between agents with nothing lost, shell output costs fewer tokens, every change is checked and every instruction tested, and the writing and the files come out plain and lean. Carries the six skills from prompts.sidc.ai, a guide to RTK (Rust Token Killer) and a guide to verification and validation loops. Use when the user asks to make their system wow, overhaul or set up how their agents work, get Claude Code, Codex, Vibe or Gemini working together, cut token use, or apply every skill at once.
@@ -1518,11 +1517,17 @@ The phases stand on their own. If the person asks for one thing, run that phase 
 - It does not replace the parts. Each part has more than this page says. When a phase gets hard, read the part in full.
 </textarea>
       </div>
+      </div>
     </main>
 
     <footer class="site-footer">
-      <p>A free collection by <a href="https://sidc.ai/">Siddhartha Chaturvedi</a>. Free to copy and adapt.</p>
-      <p>For agents: <a href="../llms.txt">llms.txt</a> · <a href="../index.md">index.md</a> · <a href="../index.json">index.json</a> · <a href="https://github.com/siddharthachaturvedi/prompts" rel="noopener">source on GitHub</a></p>
+      <div class="footer-row">
+        <div>
+          <p>A free collection by <a href="https://sidc.ai/">Siddhartha Chaturvedi</a>. MIT licensed; free to copy and adapt.</p>
+          <p>For agents: <a href="../llms.txt">llms.txt</a> · <a href="../index.md">index.md</a> · <a href="../index.json">index.json</a> · <a href="https://github.com/siddharthachaturvedi/prompts" rel="noopener">source on GitHub</a></p>
+        </div>
+        <p class="footer-nav"><a href="https://sidc.ai/crucible/">Crucible</a> · <a href="https://sidc.ai/#artifacts">Artifacts</a> · <a href="https://sidc.ai/doodles/">Doodles</a> · <a href="https://sidc.ai/resume/">Resume</a> · <a href="https://sidc.ai/#contact">Contact</a></p>
+      </div>
       <p class="credits">Every page reads two ways, for people and for agents. From <a href="https://parallel.ai/" rel="noopener">parallel.ai</a>, with thanks: the Human / Agents switch.</p>
     </footer>
   </div>

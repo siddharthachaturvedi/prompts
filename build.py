@@ -806,9 +806,9 @@ class Markdown:
 # Copy and opens a skill's file when a link points at it.
 
 ASSETS_DIR = "assets"
-FONTS_URL = ("https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500"
-             "&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400"
-             "&family=Space+Grotesk:wght@500;600&display=swap")
+FONTS_URL = ("https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600"
+             "&family=Public+Sans:ital,wght@0,400..700;1,400..600"
+             "&family=Space+Grotesk:wght@400..700&display=swap")
 PAGE_TITLE = "Skills and prompts | Siddhartha Chaturvedi"
 MODE_LABELS = {"interview": "Interview", "agent": "Agent"}
 # Each opens the chat with the text filled in where the chat reads it from the address
@@ -816,7 +816,10 @@ MODE_LABELS = {"interview": "Interview", "agent": "Agent"}
 CHATS = [("ChatGPT", "https://chatgpt.com/?q="), ("Claude", "https://claude.ai/new?q="),
          ("Mistral", "https://chat.mistral.ai/chat?q="), ("Gemini", "https://gemini.google.com/app?q=")]
 RESERVED_IDS = {"main", "skills", "prompts", "skills-heading", "prompts-heading", "page-title", "install-label",
-                "install-line", "source", "status", "files"}
+                "install-line", "source", "status", "files", "filter-input", "filter-count", "filter-empty",
+                "group-all-in-one", "group-coordinate", "group-verify", "group-refine",
+                "move-think", "move-discover", "move-size-up", "move-build", "move-sell",
+                "move-fund", "move-run", "move-decide"}
 
 
 def esc(text):
@@ -940,12 +943,20 @@ def page(base_dir, *, root, title, description, canonical, main, og_type="articl
 
 # ── the index ──
 
-def skill_row(s):
-    return f"""          <li class="row">
-            <span class="row-num" aria-hidden="true"></span>
+def slug_id(prefix, label):
+    return f"{prefix}-" + re.sub(r"[^a-z0-9]+", "-", label.lower()).strip("-")
+
+
+def skill_row(s, idx):
+    search = " ".join([s["title"], s["question"], s["category"], s["description"], s["slug"]]).lower()
+    return f"""          <li class="row" data-search="{esc(search)}">
+            <span class="row-num">{idx:02d}</span>
             <div class="row-main">
+              <div class="row-top">
+                <span class="row-name">{esc(s['title'])}</span>
+                <span class="row-meta">{files_line(s)} · {s['words']:,} words</span>
+              </div>
               <a class="row-q" href="{esc(skill_page(s))}">{esc(s['question'])}</a>
-              <p class="row-meta">{esc(s['title'])} · {files_line(s)} · {s['words']:,} words</p>
             </div>
             <a class="btn btn-small" href="{esc(s['zip'])}" download aria-label="Download {esc(s['slug'])}.zip">Download .zip</a>
           </li>"""
@@ -965,38 +976,56 @@ def open_in(text_id, what):
 
 
 def prompt_row(p):
-    meta = [heading_title(p), MODE_LABELS.get(p["mode"], ""), p["level"], f"{p['words']:,} words"]
-    return f"""          <li class="row">
-            <span class="row-num">{prompt_number(p)}</span>
+    title = heading_title(p)
+    num = prompt_number(p)
+    meta = [f"Prompt #{num}", MODE_LABELS.get(p["mode"], ""), p["level"], f"{p['words']:,} words"]
+    search = " ".join([title, p["question"], MOVES[p["category"]][0], p["category"], num, p["level"], " ".join(p["tags"])]).lower()
+    return f"""          <li class="row" data-search="{esc(search)}">
+            <span class="row-num">{p['step']:02d}</span>
             <div class="row-main">
+              <div class="row-top">
+                <span class="row-name">{esc(title)}</span>
+                <span class="row-meta">{' · '.join(esc(m) for m in meta if m)}</span>
+              </div>
               <a class="row-q" href="{esc(prompt_page(p))}">{esc(p['question'])}</a>
-              <p class="row-meta">{' · '.join(esc(m) for m in meta if m)}</p>
             </div>
+            <a class="row-arrow" href="{esc(prompt_page(p))}" aria-hidden="true" tabindex="-1">&rarr;</a>
           </li>"""
 
 
 def index_main(skills, prompts):
     groups = []
+    skill_nav = []
+    running_idx = 0
     for name, desc in SKILL_GROUPS:
+        gid = slug_id("group", name)
         members = [s for s in skills if s["category"] == name]
-        rows = "\n".join(skill_row(s) for s in members)
-        groups.append(f"""      <div class="group">
+        rows = []
+        for s in members:
+            running_idx += 1
+            rows.append(skill_row(s, running_idx))
+        skill_nav.append(f'            <li><a href="#{gid}"><span>{esc(name)}</span><b>{len(members)}</b></a></li>')
+        groups.append(f"""      <div class="group" id="{gid}">
         <div class="group-head">
           <h3>{esc(name)}</h3>
           <p>{esc(desc)}</p>
           <span class="group-count">{plural(len(members), 'skill')}</span>
         </div>
         <ul class="rows">
-{rows}
+{chr(10).join(rows)}
         </ul>
       </div>""")
     moves = []
-    for category in CATEGORY_ORDER:
+    move_nav = []
+    for m_idx, category in enumerate(CATEGORY_ORDER, 1):
         verb, desc = MOVES[category]
+        mid = slug_id("move", verb)
         members = [p for p in prompts if p["category"] == category]
         rows = "\n".join(prompt_row(p) for p in members)
-        moves.append(f"""      <div class="move">
+        move_nav.append(f'            <li><a href="#{mid}"><span><i>{m_idx:02d}</i> {esc(verb)}</span><b>{len(members)}</b></a></li>')
+        moves.append(f"""      <div class="move" id="{mid}">
         <div class="move-head">
+          <span class="move-step" aria-hidden="true">Move {m_idx:02d}</span>
           <h3>{esc(verb)}</h3>
           <p>{esc(desc)}</p>
           <span class="move-count">{plural(len(members), 'prompt')}</span>
@@ -1007,51 +1036,107 @@ def index_main(skills, prompts):
       </div>""")
     n_groups, n_moves = len(SKILL_GROUPS), len(CATEGORY_ORDER)
     return f"""      <section class="hero" aria-labelledby="page-title">
-        <p class="kicker">Free collection by Siddhartha Chaturvedi</p>
-        <h1 id="page-title">Skills and prompts.</h1>
-        <p class="lede">For executives, MBA students, startup operators and people who run AI agents. A <strong>skill</strong> is a folder you install once; your agent uses it whenever the job comes up. A <strong>prompt</strong> is text you paste in for one task. Each answers one question.</p>
-        <p class="counts">
-          <a href="#skills">{plural(len(skills), 'skill')} · {n_groups} groups</a>
-          <span class="sep" aria-hidden="true">/</span>
-          <a href="#prompts">{plural(len(prompts), 'prompt')} · {n_moves} moves</a>
-        </p>
+        <div class="hero-copy">
+          <p class="kicker">Open toolkit by Siddhartha Chaturvedi</p>
+          <h1 id="page-title">Skills and prompts<span>.</span></h1>
+          <p class="lede">For executives, MBA students, startup operators and people who run AI agents. A <strong>skill</strong> is a folder you install once; your agent uses it whenever the job comes up. A <strong>prompt</strong> is text you paste in for one task. Each answers one question.</p>
+          <p class="counts">
+            <a href="#skills">{plural(len(skills), 'skill')} · {n_groups} groups</a>
+            <span class="sep" aria-hidden="true">/</span>
+            <a href="#prompts">{plural(len(prompts), 'prompt')} · {n_moves} moves</a>
+          </p>
+        </div>
         <div class="install-strip">
           <div class="install-text">
             <p class="kicker" id="install-label">For agents: install every skill with one line</p>
             <code id="install-line">{esc(install_line())}</code>
           </div>
           <div class="install-actions">
-            <button class="btn btn-primary" type="button" data-copy="install-line" aria-describedby="install-label"><span class="btn-label">Copy</span></button>
+            <button class="btn btn-primary" type="button" data-copy="install-line" aria-describedby="install-label"><span class="btn-label">Copy line</span></button>
             {open_in("install-line", "the line")}
           </div>
         </div>
       </section>
 
-      <section id="skills" class="section" aria-labelledby="skills-heading">
-        <div class="section-head">
-          <h2 id="skills-heading">Skills</h2>
-          <p class="section-sub">{plural(len(skills), 'skill')} in {n_groups} groups. Install once, download as a zip.</p>
-        </div>
-{chr(10).join(groups)}
-      </section>
+      <div class="catalog">
+        <aside class="wayfinder" aria-label="Jump to group or move">
+          <div class="finder-box">
+            <label class="finder-label" for="filter-input">Find a skill or prompt</label>
+            <div class="finder-input-wrap">
+              <input id="filter-input" class="finder-input" type="search" placeholder="Filter 49 skills &amp; prompts" autocomplete="off">
+              <kbd class="finder-kbd" aria-hidden="true">/</kbd>
+            </div>
+            <p class="finder-count" id="filter-count" aria-live="polite">{len(skills)} skills · {len(prompts)} prompts</p>
+          </div>
+          <div class="wayfinder-groups">
+            <div class="wayfinder-block">
+              <a class="wayfinder-head" href="#skills">Skills <span>{len(skills)}</span></a>
+              <ul class="wayfinder-list">
+{chr(10).join(skill_nav)}
+              </ul>
+            </div>
+            <div class="wayfinder-block">
+              <a class="wayfinder-head" href="#prompts">Prompts · 8 moves <span>{len(prompts)}</span></a>
+              <ol class="wayfinder-list">
+{chr(10).join(move_nav)}
+              </ol>
+            </div>
+          </div>
+        </aside>
 
-      <section id="prompts" class="section" aria-labelledby="prompts-heading">
-        <div class="section-head">
-          <h2 id="prompts-heading">Prompts</h2>
-          <p class="section-sub">{plural(len(prompts), 'prompt')} in {n_moves} moves, in the order a venture meets them. Each answers one question.</p>
-        </div>
+        <div class="catalog-body">
+          <section id="skills" class="section" aria-labelledby="skills-heading">
+            <div class="section-head">
+              <h2 id="skills-heading">Skills</h2>
+              <p class="section-sub">{plural(len(skills), 'skill')} in {n_groups} groups. Install once, or download any folder as a zip.</p>
+            </div>
+{chr(10).join(groups)}
+          </section>
+
+          <section id="prompts" class="section" aria-labelledby="prompts-heading">
+            <div class="section-head">
+              <h2 id="prompts-heading">Prompts</h2>
+              <p class="section-sub">{plural(len(prompts), 'prompt')} in {n_moves} moves, in the order a venture meets them. Each answers one question.</p>
+            </div>
 {chr(10).join(moves)}
-      </section>"""
+          </section>
+
+          <p class="filter-empty" id="filter-empty" hidden>No skills or prompts match that filter.</p>
+        </div>
+      </div>"""
 
 
 # ── one item ──
 
+def pager_nav(items, idx, href_fn, title_fn, kicker_fn, root=""):
+    prev_item = items[idx - 1] if idx > 0 else None
+    next_item = items[idx + 1] if idx + 1 < len(items) else None
+    if not prev_item and not next_item:
+        return ""
+    cells = []
+    if prev_item:
+        cells.append(f'<a class="pager-link pager-prev" href="{esc(root + href_fn(prev_item))}">'
+                     f'<span class="pager-dir">&larr; Previous · {esc(kicker_fn(prev_item))}</span>'
+                     f'<strong>{esc(title_fn(prev_item))}</strong></a>')
+    else:
+        cells.append('<span></span>')
+    if next_item:
+        cells.append(f'<a class="pager-link pager-next" href="{esc(root + href_fn(next_item))}">'
+                     f'<span class="pager-dir">Next · {esc(kicker_fn(next_item))} &rarr;</span>'
+                     f'<strong>{esc(title_fn(next_item))}</strong></a>')
+    return f'\n      <nav class="item-pager" aria-label="Adjacent items">{"".join(cells)}</nav>'
+
+
 def prompt_main(p, prompts):
     verb = MOVES[p["category"]][0]
-    kicker = [verb, f"#{prompt_number(p)}", p["level"], MODE_LABELS.get(p["mode"], "")]
+    mid = slug_id("move", verb)
+    kicker = [verb, f"Step {p['step']}", f"Prompt #{prompt_number(p)}", p["level"], MODE_LABELS.get(p["mode"], "")]
     meta = f"{p['words']:,} words" + (" · " + ", ".join(p["tags"]) if p["tags"] else "")
     body = Markdown(link=prompt_link(prompts), ids=set(RESERVED_IDS)).render(without_title(p["content"]))
-    return f"""      <nav class="crumbs" aria-label="Breadcrumb"><a href="./#prompts">All prompts</a></nav>
+    idx = prompts.index(p)
+    pager = pager_nav(prompts, idx, prompt_page, heading_title, lambda x: MOVES[x["category"]][0])
+    return f"""      <div class="item-shell">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="./#prompts">All prompts</a> <span aria-hidden="true">/</span> <a href="./#{mid}">{esc(verb)}</a></nav>
 
       <header class="item-head">
         <p class="kicker">{' · '.join(esc(k) for k in kicker if k)}</p>
@@ -1061,7 +1146,7 @@ def prompt_main(p, prompts):
       </header>
 
       <div class="actions">
-        <button class="btn btn-primary" type="button" data-copy="source"><span class="btn-label">Copy</span></button>
+        <button class="btn btn-primary" type="button" data-copy="source"><span class="btn-label">Copy prompt</span></button>
         {open_in("source", "the prompt")}
         <a class="btn" href="{esc(p['filename'])}">Markdown</a>
         <a class="btn" href="{esc(REPO_URL)}/blob/main/{esc(p['filename'])}" rel="noopener">Source</a>
@@ -1069,18 +1154,21 @@ def prompt_main(p, prompts):
 
       <article class="article">
 {body}
-      </article>
-      <textarea id="source" hidden readonly aria-hidden="true">{esc(p['content'])}</textarea>"""
+      </article>{pager}
+      <textarea id="source" hidden readonly aria-hidden="true">{esc(p['content'])}</textarea>
+      </div>"""
 
 
-def skill_main(s):
+def skill_main(s, skills):
     ids = set(RESERVED_IDS)
+    gid = slug_id("group", s["category"])
     body = Markdown(link=skill_link(s, "SKILL.md"), ids=ids).render(without_title(s["content"]))
     panels = []
     for record in s["files"]:
         path = record["path"]
         if path.endswith(".md"):
-            inner = Markdown(link=skill_link(s, path), shift=2, ids=ids).render(record["content"])
+            _, clean_md = parse_frontmatter(record["content"])
+            inner = Markdown(link=skill_link(s, path), shift=2, ids=ids).render(clean_md)
         else:
             inner = f"<pre><code>{html.escape(record['content'] or 'Not a text file. It is in the zip.', quote=False)}</code></pre>"
         panels.append(f"""        <details class="file-panel" id="{file_anchor(path)}">
@@ -1097,7 +1185,10 @@ def skill_main(s):
           <p>Keep these beside <code>SKILL.md</code>, at the same paths. The zip has them all.</p>
 {chr(10).join(panels)}
         </section>"""
-    return f"""      <nav class="crumbs" aria-label="Breadcrumb"><a href="../#skills">All skills</a></nav>
+    idx = skills.index(s)
+    pager = pager_nav(skills, idx, lambda x: f"{x['slug']}.html", lambda x: x["title"], lambda x: x["category"])
+    return f"""      <div class="item-shell">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="../#skills">All skills</a> <span aria-hidden="true">/</span> <a href="../#{gid}">{esc(s['category'])}</a></nav>
 
       <header class="item-head">
         <p class="kicker">Skill · {esc(s['category'])}</p>
@@ -1117,8 +1208,9 @@ def skill_main(s):
       <article class="article">
 {body}
 {files}
-      </article>
-      <textarea id="source" hidden readonly aria-hidden="true">{esc(s['source'])}</textarea>"""
+      </article>{pager}
+      <textarea id="source" hidden readonly aria-hidden="true">{esc(s['source'])}</textarea>
+      </div>"""
 
 
 # ── for agents ──
@@ -1277,7 +1369,7 @@ def build_site():
         pages[skill_page(s)] = page(
             base_dir, root="../", title=f"{s['title']} | Siddhartha Chaturvedi",
             description=f"{s['question']} {first_sentence(s['description'])}",
-            canonical=f"{SITE_URL}/{skill_page(s)}", main=skill_main(s),
+            canonical=f"{SITE_URL}/{skill_page(s)}", main=skill_main(s, skills),
             alternates=[("text/markdown", f"{s['slug']}/SKILL.md", "This skill as Markdown")])
 
     machine = {"index.md": index_markdown(skills, prompts), "llms.txt": llms_txt(skills, prompts),
